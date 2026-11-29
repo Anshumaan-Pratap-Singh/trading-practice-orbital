@@ -174,8 +174,8 @@ const CORE = [
 "manifest.webmanifest",
 "motion.css",
 "motion.js",
-"orbital.css",
-"orbital.js",
+"orbital-v4.css",
+"orbital-v4.js",
 "tip.css",
 "ui.css"
 ];
@@ -194,7 +194,7 @@ const BIG = [
 "pyodide/pyodide.js",
 "pyodide/python_stdlib.wasm"
 ];
-const CORE_CACHE = 'tip-orbital-v3-core', BIG_CACHE = 'tip-big-f94c81c55e', FONT_CACHE = 'tip-fonts-1';
+const CORE_CACHE = 'tip-orbital-v4-core', BIG_CACHE = 'tip-big-f94c81c55e', FONT_CACHE = 'tip-fonts-1';
 const KEEP = [CORE_CACHE, BIG_CACHE, FONT_CACHE];
 const url = p => new URL(p, self.registration.scope).href;
 const bigSet = new Set(BIG.map(url)), coreSet = new Set(CORE.map(url));
@@ -206,7 +206,7 @@ async function fill(name, list) {
     if (await cache.match(u)) continue;
     const old = await caches.match(u);
     if (old && name === CORE_CACHE && /\.(png|svg|jpe?g|webp|ico)$/i.test(p)) { await cache.put(u, old); continue; }
-    const r = await fetch(u, { cache: 'no-cache' });
+    const r = await fetch(u, { cache: 'reload' });
     if (!r.ok) throw new Error(p + ' ' + r.status);
     await cache.put(u, r);
   }
@@ -217,7 +217,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Prom
 /* core: answer from the cache at once, refresh it in the background */
 async function core(req, key) {
   const cache = await caches.open(CORE_CACHE), hit = await cache.match(key);
-  const fresh = fetch(req.url === key ? req : key, { cache: 'no-cache' }).then(r => { if (r.ok) { cache.put(key, r.clone()); return r; } return null; }).catch(() => null);
+  const fresh = fetch(req.url === key ? req : key, { cache: 'reload' }).then(r => { if (r.ok) { cache.put(key, r.clone()); return r; } return null; }).catch(() => null);
   return (await fresh) || hit || (await caches.match(key)) || Response.error();
 }
 async function cacheFirst(req, name) {

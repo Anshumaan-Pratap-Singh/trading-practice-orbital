@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Validate and stage website
         run: |
-          node --check orbital.js
+          node --check orbital-v4.js
           node --check app.js
           mkdir -p _site
           cp *.html *.css *.js *.webmanifest _site/
@@ -32,3 +32,25 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Test desktop and tablet viewports
+        run: |
+          python3 -m http.server 8765 >/tmp/orbital-server.log 2>&1 &
+          node tests/orbital-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: orbital-browser-screenshots
+          path: smoke-*.png
+          if-no-files-found: ignore
