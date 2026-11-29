@@ -95,3 +95,90 @@ body:has(.scrim>.modal .prob) .scrim>.modal:has(.prob){width:min(100%,1000px);ma
 @media(max-width:999px){.app{padding:16px 16px 36px!important}.app .view:has(>.hero){display:flex;flex-direction:column}.app .view:has(>.hero)>*{width:100%}.app .hero .grid4{max-width:620px;margin:auto}.app .top .tabs .tab svg{display:none}}
 @media(max-width:600px){.app .hero .grid4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}.app .hero .stat:nth-child(n){grid-column:auto;grid-row:auto;scale:1;aspect-ratio:auto;min-height:140px;border-radius:24px}.app .hero .stat:nth-child(1){border-radius:50%;aspect-ratio:1}.app .view:has(>.hero)>.rd-dash{grid-template-columns:1fr}.app .tgrid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.app .tip-gloss-sec dd{animation:none}}
+
+
+/* v2: deliberate dashboard composition, not a restyled four-column stats grid. */
+:root{--orbit-nav:206px;--orb-side:clamp(100px,10vw,144px);--orb-main:clamp(164px,15.8vw,232px)}
+.app{max-width:1600px!important}
+.app .view:has(>.hero){max-width:1240px;display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;grid-template-areas:"orbit mistakes" "daily actions" "weak weak" "firms firms";align-items:start;gap:20px 24px}
+.app .view:has(>.hero)>.hero{grid-area:orbit;align-self:start;padding:0;position:relative;min-height:0}
+.app .view:has(>.hero)>.rd-dash{display:contents!important}
+.app .view:has(>.hero) .rd-dash>.rd-daily{grid-area:daily;align-self:start;min-width:0}
+.app .view:has(>.hero) .rd-dash>.rd-dcard{grid-area:firms}
+.app .view:has(>.hero)>.rd-mist{grid-area:mistakes;align-self:start}
+.app .view:has(>.hero)>.tip-dash2:not(.rd-dash){grid-area:actions;align-self:start}
+.app .view:has(>.hero)>.tip-weakcard:not(.rd-mist){grid-area:weak}
+.app .view:has(>.hero):not(:has(>.rd-mist))::before{content:"No mistakes recorded yet. Missed drill questions will appear here.";grid-area:mistakes;align-self:start;display:block;padding:22px 20px;border:1px solid var(--line);border-radius:22px;color:var(--muted);background:var(--surface);font-size:13px;line-height:1.6}
+.app .view:has(>.hero):not(:has(>.rd-mist))>.tip-dash2:not(.rd-dash){grid-area:mistakes;align-self:start;margin-top:90px}
+.app .hero .grid4{display:block!important;position:relative;height:clamp(282px,25vw,360px);max-width:650px;margin:0 auto;gap:0!important;overflow:visible}
+.app .hero .grid4::before{inset:7% 7% 5% 16%;border-radius:50%;border:1px solid var(--line)}
+.app .hero .grid4>.stat:nth-child(n){position:absolute!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:5px!important;width:var(--orb-side)!important;height:var(--orb-side)!important;min-height:0!important;max-width:none!important;padding:10px!important;aspect-ratio:1;scale:1;border-radius:50%;background:var(--surface);overflow:visible;box-sizing:border-box}
+.app .hero .grid4>.stat:nth-child(1){width:var(--orb-main)!important;height:var(--orb-main)!important;left:49%;top:53%;transform:translate(-50%,-50%);border:0!important;background:var(--bg);z-index:2;padding:20px!important}
+.app .hero .grid4>.stat:nth-child(2){left:4%;top:0}
+.app .hero .grid4>.stat:nth-child(3){right:4%;top:0}
+.app .hero .grid4>.stat:nth-child(4){right:0;bottom:0}
+.app .hero .grid4>.stat:nth-child(n)>span.gicon.streak-ic{width:30px!important;height:30px!important;min-width:30px!important;border-radius:50%!important;background:transparent!important;position:static!important;order:0!important}
+.app .hero .grid4>.stat:nth-child(n)>span.gicon.streak-ic svg{width:21px!important;height:21px!important}
+.app .hero .grid4>.stat:nth-child(n)>div{min-width:0;text-align:center}
+.app .hero .grid4>.stat .stat-lbl{font-size:12px;font-weight:500;color:var(--text-2);line-height:1.2}
+.app .hero .grid4>.stat .stat-big{font-size:clamp(19px,1.65vw,26px);font-weight:650;letter-spacing:-.045em;line-height:1.2;white-space:nowrap}
+.app .hero .grid4>.stat .stat-big span{font-size:.66em!important}
+.app .hero .grid4>.stat .small{font-size:10px;line-height:1.25;margin-top:2px}
+.app .hero .grid4>.stat:nth-child(1)>.tip-ring{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none;overflow:visible}
+.app .hero .grid4>.stat:nth-child(1)>.tip-ring svg{width:100%!important;height:100%!important;overflow:visible;display:block}
+.app .hero .grid4>.stat:nth-child(1)>.tip-ring>div{inset:auto 0 18%!important;display:block!important;text-align:center;font-size:14px!important;font-weight:600;color:var(--text-2)}
+.app .hero .grid4>.stat:nth-child(1)>div:not(.tip-ring){position:relative;z-index:1;transform:translateY(-8px)}
+.app .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:14px}
+.app .hero .grid4>.stat:nth-child(1) .stat-big{font-size:clamp(25px,2.65vw,38px)}
+.app .hero .grid4>.stat:nth-child(3)>svg{width:65px!important;height:36px!important;margin:0!important;overflow:visible}
+.app .hero .tip-key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 12px;margin-top:10px}
+.app .hero .tip-key-i{padding:5px 0;font-size:11px;gap:5px;min-height:26px}
+.app .view:has(>.hero) .rd-daily{min-height:0;padding:18px 20px!important;gap:12px;border-radius:24px;background:transparent;border:1px solid var(--line)}
+.app .view:has(>.hero) .rd-daily .tip-act-h{justify-content:center;width:100%;gap:8px}
+.app .view:has(>.hero) .rd-daily .gicon{width:30px;height:30px;background:transparent!important;color:var(--accent)!important}
+.app .view:has(>.hero) .rd-daily .rd-week{max-width:290px;margin:0 auto;gap:8px}
+.app .view:has(>.hero) .rd-daily .rd-day i{max-width:34px;border-radius:8px}
+.app .view:has(>.hero) .rd-daily .btn{border-radius:999px;align-self:center;padding:9px 22px}
+.app .view:has(>.hero) .tip-act:not(.rd-daily){padding:16px 18px;gap:10px;border-radius:20px;background:var(--surface);border:1px solid var(--line);display:flex;flex-wrap:nowrap;align-items:center}
+.app .view:has(>.hero) .tip-dash2:not(.rd-dash) .tip-act:first-child{border-color:color-mix(in srgb,var(--ok) 40%,var(--line));background:color-mix(in srgb,var(--ok) 5%,var(--surface))}
+.app .view:has(>.hero) .tip-dash2:not(.rd-dash) .tip-act:last-child{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.app .view:has(>.hero) .tip-act:not(.rd-daily) .gicon{border-radius:50%;width:34px;height:34px;flex:none}
+.app .view:has(>.hero) .tip-act:not(.rd-daily) .btn{width:auto;flex:none;border-radius:999px;font-size:12px;padding:8px 12px}
+.app .view:has(>.hero) .tip-act-h b{font-size:15px}
+.app .view:has(>.hero) .tip-act-h .small{font-size:11px;line-height:1.35}
+.app .view:has(>.hero)>.rd-mist{padding:18px 20px;border-radius:22px}
+.app .view:has(>.hero)>.tip-weakcard:not(.rd-mist),.app .view:has(>.hero) .rd-dcard{border-radius:22px;padding:18px 20px}
+.app .view:has(>.hero) .rd-mrow{grid-template-columns:minmax(100px,1.2fr) minmax(35px,1fr) 20px;gap:8px}
+@media(min-width:1000px){
+.app{padding:20px 24px 38px calc(var(--orbit-nav) + 26px)!important}
+.app>.top{padding:22px 10px 16px 18px!important}
+.app>.top .brand .logo{font-size:17px;line-height:1.18;max-width:160px}
+.app>.top .tabs{gap:5px!important;padding:9px 0!important}
+.app>.top .tabs::after{left:7px;width:110px;top:0;bottom:0;border-color:var(--line)}
+.app>.top .tabs .tab{min-height:38px;font-size:12px!important;padding:3px 8px!important;gap:7px}
+.app>.top .tabs .tab:nth-of-type(1),.app>.top .tabs .tab:nth-of-type(8){margin-left:24px}
+.app>.top .tabs .tab:nth-of-type(2),.app>.top .tabs .tab:nth-of-type(7){margin-left:12px}
+.app>.top .tabs .tab:nth-of-type(3),.app>.top .tabs .tab:nth-of-type(6){margin-left:4px}
+.app>.top .tabs .tab svg{width:29px;height:29px}
+.app>.stats-top{margin-bottom:20px;font-size:12px;gap:8px}
+.app>.stats-top .ghost{font-size:11px;padding:6px 10px;border-radius:999px}
+}
+@media(min-width:1000px) and (max-width:1200px){:root{--orbit-nav:188px;--orb-main:176px;--orb-side:112px}.app .hero .grid4{height:275px}.app .hero .tip-key{grid-template-columns:repeat(2,minmax(0,1fr))}.app .view:has(>.hero) .tip-act:not(.rd-daily){flex-wrap:wrap}}
+@media(max-width:999px){
+:root{--orb-main:clamp(148px,32vw,220px);--orb-side:clamp(94px,21vw,130px)}
+.app .view:has(>.hero){display:flex;flex-direction:column;gap:15px}
+.app .view:has(>.hero)::before{display:none!important}
+.app .view:has(>.hero)>.tip-dash2:not(.rd-dash){margin-top:0!important}
+.app .view:has(>.hero)>.hero{order:0}
+.app .view:has(>.hero) .rd-daily{order:1;width:100%}
+.app .view:has(>.hero)>.rd-mist{order:2}
+.app .view:has(>.hero)>.tip-dash2:not(.rd-dash){order:3}
+.app .view:has(>.hero)>.tip-weakcard:not(.rd-mist){order:4}
+.app .view:has(>.hero) .rd-dcard{order:5;width:100%}
+.app .hero .grid4{height:clamp(245px,57vw,330px)}
+.app .hero .grid4>.stat:nth-child(1){left:46%}
+.app .hero .grid4>.stat:nth-child(2){left:0}
+.app .hero .grid4>.stat:nth-child(3){right:0}
+.app .hero .tip-key{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){.app .hero .grid4>.stat .stat-lbl{font-size:10px}.app .hero .grid4>.stat .small{font-size:9px}.app .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:12px}.app .hero .grid4>.stat:nth-child(1) .stat-big{font-size:24px}.app .view:has(>.hero) .tip-act:not(.rd-daily){flex-wrap:wrap}}
