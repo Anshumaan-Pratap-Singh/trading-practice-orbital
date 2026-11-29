@@ -182,3 +182,76 @@ body:has(.scrim>.modal .prob) .scrim>.modal:has(.prob){width:min(100%,1000px);ma
 .app .hero .tip-key{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:420px){.app .hero .grid4>.stat .stat-lbl{font-size:10px}.app .hero .grid4>.stat .small{font-size:9px}.app .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:12px}.app .hero .grid4>.stat:nth-child(1) .stat-big{font-size:24px}.app .view:has(>.hero) .tip-act:not(.rd-daily){flex-wrap:wrap}}
+
+
+/* v3 — fixed viewport shell, independent content scrollers, compact dashboard. */
+html:has(#root .app),body:has(#root .app){height:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none;scrollbar-gutter:auto}
+body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow:hidden}
+#root .app{height:100dvh!important;min-height:0!important;max-height:100dvh!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:12px!important}
+#root .app>.top,#root .app>.stats-top{flex:none}
+#root .app>.view{flex:1 1 0;min-height:0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 10px 14px 2px;box-sizing:border-box;scroll-padding-top:12px}
+#root .app>.view:not(:has(>.hero))>.sec-h{flex:none}
+#root .app>.view:not(:has(>.hero))>.fbar{flex:none;position:sticky;top:0;z-index:6}
+#root .app>.view:not(:has(>.hero))>.tgrid,#root .app>.view:not(:has(>.hero))>.tip-lgroup{flex:none}
+#root .app>.view .tip-gloss-sec{flex:none}
+#root .app>.view>.qlist{flex:none}
+#root .app>.view:has(>.hero){flex:1 1 0;min-height:0!important;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;align-content:start}
+#root .app>.stats-top{margin-bottom:10px!important;min-height:28px}
+#root .app>.stats-top .ghost{font-size:11px;padding:5px 10px}
+@media(min-width:1000px){
+:root{--orbit-nav:192px;--orb-main:clamp(158px, min(19vw,26dvh),222px);--orb-side:clamp(93px,min(10.3vw,15dvh),128px)}
+#root .app{padding:14px 20px 12px calc(var(--orbit-nav) + 22px)!important}
+#root .app>.top{height:100dvh!important;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-top:15px!important;gap:8px}
+#root .app>.top .brand{margin-bottom:6px}
+#root .app>.top .tabs{gap:clamp(2px,0.65dvh,6px)!important}
+#root .app>.top .tabs .tab{min-height:34px;padding-block:2px!important}
+#root .app>.top .tabs .tab svg{width:27px;height:27px}
+#root .app>.view:has(>.hero){display:grid!important;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);grid-template-areas:"orbit mistakes" "orbit actions" "daily firms" "weak weak";grid-template-rows:auto auto auto auto;gap:12px 18px;padding:4px 8px 12px 0;align-content:start;align-items:start}
+#root .app>.view:has(>.hero)>.hero{grid-area:orbit!important;align-self:start;margin:0;padding:0}
+#root .app>.view:has(>.hero)>.rd-mist{grid-area:mistakes!important;margin:0;align-self:start}
+#root .app>.view:has(>.hero)>.tip-dash2:not(.rd-dash){grid-area:actions!important;margin:0!important;gap:9px}
+#root .app>.view:has(>.hero) .rd-daily{grid-area:daily!important;align-self:stretch}
+#root .app>.view:has(>.hero) .rd-dcard{grid-area:firms!important;align-self:stretch}
+#root .app>.view:has(>.hero)>.tip-weakcard:not(.rd-mist){grid-area:weak!important;align-self:start}
+#root .app>.view:has(>.hero):not(:has(>.rd-mist))::before{content:"Mistakes by cause\A No mistakes recorded yet.";white-space:pre-line;grid-area:mistakes;min-height:80px;padding:17px 20px;line-height:1.8}
+#root .app .hero .grid4{height:clamp(232px,36dvh,315px)!important}
+#root .app .hero .grid4>.stat:nth-child(1){left:48%;top:52%}
+#root .app .hero .grid4>.stat:nth-child(2){left:3%;top:0}
+#root .app .hero .grid4>.stat:nth-child(3){right:5%;top:0}
+#root .app .hero .grid4>.stat:nth-child(4){right:0;bottom:0}
+#root .app .hero .tip-key{margin:4px 0 0;gap:2px 9px;padding:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#root .app .hero .tip-key-i{padding:4px 0;min-height:24px;font-size:11px}
+#root .app .view:has(>.hero) .rd-daily{padding:12px 14px!important;gap:8px;justify-content:center;min-height:0}
+#root .app .view:has(>.hero) .rd-daily .rd-week{max-width:248px;gap:6px}
+#root .app .view:has(>.hero) .rd-daily .rd-day i{max-width:29px;border-radius:7px}
+#root .app .view:has(>.hero) .rd-daily .btn{font-size:12px;padding:8px 20px}
+#root .app .view:has(>.hero) .rd-dcard{padding:12px 16px;gap:1px}
+#root .app .view:has(>.hero) .rd-dcard .rd-row{padding:4px 0}
+#root .app .view:has(>.hero) .rd-dcard .small{font-size:10px}
+#root .app .view:has(>.hero) .rd-dcard .rd-name b{font-size:12px}
+#root .app .view:has(>.hero) .tip-act:not(.rd-daily){padding:10px 14px;min-height:64px;gap:8px}
+#root .app .view:has(>.hero) .tip-act-h{gap:8px}
+#root .app .view:has(>.hero) .tip-act-h .small{font-size:11px}
+#root .app .view:has(>.hero)>.rd-mist{padding:14px 16px}
+#root .app .view:has(>.hero)>.rd-mist .rd-mrows{gap:5px}
+#root .app .view:has(>.hero)>.rd-mist .rd-mname b{font-size:12px}
+#root .app .view:has(>.hero)>.rd-mist .rd-mname em{font-size:10px}
+#root .app .view:has(>.hero)>.tip-weakcard:not(.rd-mist){padding:12px 16px}
+#root .app .view:has(>.hero)>.tip-weakcard:not(.rd-mist)>p{margin-bottom:6px!important;font-size:11px}
+}
+@media(min-width:1000px) and (max-height:720px){
+:root{--orb-main:164px;--orb-side:92px}
+#root .app .hero .grid4{height:232px!important}
+#root .app .hero .grid4>.stat:nth-child(n) .small{font-size:9px}
+#root .app .hero .grid4>.stat:nth-child(n) .stat-lbl{font-size:10px}
+#root .app .hero .grid4>.stat:nth-child(n) .stat-big{font-size:18px}
+#root .app .hero .grid4>.stat:nth-child(1) .stat-big{font-size:27px}
+#root .app .hero .tip-key{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:999px){
+#root .app{padding:8px 12px 10px!important}
+#root .app>.top{margin-bottom:6px;gap:5px}
+#root .app>.view{padding-right:5px}
+#root .app>.view:has(>.hero){display:flex!important;align-content:normal;align-items:stretch}
+#root .app>.view:has(>.hero)>*,#root .app>.view:has(>.hero) .rd-daily,#root .app>.view:has(>.hero) .rd-dcard{flex:none}
+}
