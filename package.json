@@ -1,0 +1,19 @@
+{
+  "name": "orbital-members",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node members/server.mjs",
+    "check": "node --check members/server.mjs && node --check members/browser.js",
+    "test": "node --test members/policy.test.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "firebase-admin": "^13.0.0",
+    "stripe": "^18.0.0"
+  }
+}
