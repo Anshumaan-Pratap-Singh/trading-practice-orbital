@@ -2327,3 +2327,39 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:10px!important;gap:4px!important}
  #root .app>.view:has(>.hero) .hero .tip-key-i b{margin-left:2px!important}
 }
+
+/* 21.32 — larger core, generous orbit footprint, and adjacent category counts.
+   R=.38D, core radius=.25D, satellite radius=.115D.
+   At 15-degree keyframe interpolation the minimum gap is .0117D;
+   the outer extent is .495D, inside the square throughout the rotation. */
+#root .app>.view:has(>.hero) .hero .grid4{
+ --orb-main:calc(.50 * var(--orb-d));--orb-side:calc(.23 * var(--orb-d));--orb-radius:calc(.38 * var(--orb-d));
+}
+@media(min-width:1000px){
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,66dvh,640px)}
+}
+@media(max-width:999px){
+ #root .app>.view:has(>.hero)>.hero{max-width:480px!important}
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,480px)}
+}
+#root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-big{font-size:clamp(24px,calc(.078 * var(--orb-d)),42px)!important;line-height:1.12}
+#root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:clamp(12px,calc(.039 * var(--orb-d)),21px)!important;line-height:1.2}
+#root .app>.view:has(>.hero) .hero .tip-key{
+ grid-template-columns:repeat(2,max-content)!important;justify-content:center!important;justify-items:start!important;
+ width:fit-content!important;max-width:100%!important;column-gap:clamp(12px,3cqw,24px)!important;row-gap:5px!important;
+}
+#root .app>.view:has(>.hero) .hero .tip-key-i{
+ width:max-content!important;max-width:100%!important;justify-self:start!important;justify-content:flex-start!important;gap:5px!important;
+ font-size:clamp(11px,2.5cqw,15px)!important;
+}
+#root .app>.view:has(>.hero) .hero .tip-key-i span{
+ flex:0 0 auto!important;width:auto!important;max-width:none!important;white-space:nowrap!important;
+}
+#root .app>.view:has(>.hero) .hero .tip-key-i b{
+ flex:0 0 auto!important;width:auto!important;margin:0 0 0 3px!important;text-align:left!important;
+}
+@media(max-width:399px){
+ #root .app>.view:has(>.hero) .hero .tip-key{column-gap:9px!important}
+ #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:10px!important;gap:3px!important}
+ #root .app>.view:has(>.hero) .hero .tip-key-i b{margin-left:2px!important}
+}
