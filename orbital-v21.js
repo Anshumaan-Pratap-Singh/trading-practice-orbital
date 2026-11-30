@@ -2,10 +2,28 @@
 (function(){
 'use strict';
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const icons={Dashboard:'M3 10 12 3l9 7v10h-6v-6H9v6H3z','Trading Questions':'M5 19V9m7 10V4m7 15v-6','Coding Bank':'m8 6-6 6 6 6m8-12 6 6-6 6','Lessons':'m3 7 9-4 9 4-9 4-9-4zm0 5 9 4 9-4m-18 5 9 4 9-4','Trainers':'M3 8v8m4-11v14m10-14v14m4-11v8M7 12h10','Market Games':'M6 8h12l3 9-2 2-5-4h-4l-5 4-2-2zM7 10v4m-2-2h4m7-1h.1m2 2h.1','Firms':'M3 21h18M5 21V8l7-5 7 5v13M9 10h1m4 0h1m-6 4h1m4 0h1','Glossary':'M12 5v15M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2z'};
-function nav(){document.querySelectorAll('.top .tabs .tab').forEach(b=>{
- const label=b.textContent.trim();if(!icons[label])return;if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);if(b.title!==label)b.title=label;if(b.querySelector('svg'))return;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',icons[label]);svg.append(p);b.prepend(svg);
+const icons={"Dashboard":["M3.5 10.2 12 3l8.5 7.2V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z","M7 16.5a5 5 0 0 1 10 0M12 16.5l2.8-3.2M9 20v-1m6 1v-1"],"Trading Questions":["M3 3.5v17h18M5.5 15l4-4.5 4 2.5 6-7M16 6h3.5v3.5","M7 20.5v-3m5 3v-5m5 5v-7"],"Coding Bank":["M3 5.5h18v13H3zM3 8.5h18M6 7h.1M8 7h.1","m8.5 11-3 3 3 3m7-6 3 3-3 3m-2-6.5-3 7"],"Lessons":["M3 6.5 12 3l9 3.5-9 3.5zM6 8v6c2.6 2.8 9.4 2.8 12 0V8M21 7v7","M4 18.5 12 22l8-3.5M4 16l8 3.5 8-3.5"],"Trainers":["M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6z","M12 12l7-7m-4 0h4v4M9.5 12a2.5 2.5 0 1 0 2.5-2.5"],"Market Games":["M7 7.5h10c2.2 0 3.6 2 4.1 4.2l1 4.4c.6 2.6-1.7 4-3.5 2.3L15 15H9l-3.6 3.4C3.6 20.1 1.3 18.7 1.9 16.1l1-4.4C3.4 9.5 4.8 7.5 7 7.5z","M7 10v4m-2-2h4M16 10.5h.1m2.5 2.5h.1M10 4.5h4M12 4.5v3"],"Firms":["M2.5 21h19M4 21V11h5v10M9 21V3h8v18M17 21v-9h3v9","M12 6h2m-2 4h2m-2 4h2m-2 4h2M6.5 14h.1m0 3h.1"],"Glossary":["M12 5.5C9 3 5 3 2.5 4.5v15c3-1.5 6.5-1 9.5 1.5 3-2.5 6.5-3 9.5-1.5v-15C19 3 15 3 12 5.5zM12 5.5V21","M5 8l4 1.2M5 12l4 1.2M15 9.2l4-1.2m-4 5.2 4-1.2"]};
+ function paintIcon(svg,label){
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');
+  svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.45');
+  svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('data-orb-icon',label);
+  const paths=icons[label].map(d=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);return p});
+  svg.replaceChildren(...paths);
+ }
+ function nav(){document.querySelectorAll('.top .tabs .tab').forEach(b=>{
+  const label=b.textContent.trim();if(!icons[label])return;
+  if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);if(b.title!==label)b.title=label;
+  let svg=b.querySelector('svg');if(svg?.getAttribute('data-orb-icon')===label)return;
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.prepend(svg)}
+  paintIcon(svg,label);
+ });}
+ function hubIcons(){document.querySelectorAll('.orb-lesson-hub-text').forEach(hub=>{
+  const label=hub.querySelector('h1')?.textContent.trim();if(!icons[label])return;
+  let svg=hub.querySelector(':scope > .orb-refined-hub-icon');
+  if(svg?.getAttribute('data-orb-icon')===label)return;
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('orb-refined-hub-icon');hub.prepend(svg)}
+  paintIcon(svg,label);
  });}
 function glossary(){const g=document.querySelector('.tip-gloss');if(!g)return;
  g.querySelectorAll('dt').forEach((dt,i)=>{if(dt.hasAttribute('data-orb-term'))return;
@@ -246,7 +264,7 @@ function observeLibraryOrbit(){
 }
 window.addEventListener('resize',queueLibraryOrbit);
 
-let pending=false;function refresh(){pending=false;nav();hookOrbitalMotion();headerControls();glossary();question();dashboard();scrollShell();observeRightStack();prepareDashboard();libraryInset();observeLibraryOrbit()}
+let pending=false;function refresh(){pending=false;nav();hubIcons();hookOrbitalMotion();headerControls();glossary();question();dashboard();scrollShell();observeRightStack();prepareDashboard();libraryInset();observeLibraryOrbit()}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh)}}
 new MutationObserver(schedule).observe(document.getElementById('root'),{childList:true,subtree:true});schedule();
 })();

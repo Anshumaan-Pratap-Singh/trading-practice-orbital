@@ -675,7 +675,7 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
   #root .app>.top .tabs::after{
     content:""!important;display:block!important;position:absolute;inset:0 -3px 0 -4px;
     width:auto;height:auto;pointer-events:none;z-index:-1;border:0!important;border-radius:0!important;clip-path:none!important;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600' preserveAspectRatio='none'%3E%3Cpath d='M190 8 A150 292 0 0 0 190 592' fill='none' stroke='%23888aa7' stroke-opacity='.48' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Ccircle cx='190' cy='8' r='2.8' fill='%23b6a5fb'/%3E%3Ccircle cx='190' cy='592' r='2.8' fill='%23b6a5fb'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600' preserveAspectRatio='none'%3E%3Cpath d='M190 8 A150 292 0 0 0 190 592' fill='none' stroke='%23888aa7' stroke-opacity='.48' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   }
   #root .app>.top .tabs .mo-pill{display:none!important}
   #root .app>.top .tabs .tab:nth-of-type(n){
@@ -861,7 +861,7 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
   pointer-events:none;overflow:visible!important;
  }
  #root .app>.top .tabs::after{
-  inset:0!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 680' preserveAspectRatio='none'%3E%3Cpath d='M392 0 A328 340 0 0 0 392 680' fill='none' stroke='%23888aa7' stroke-opacity='.58' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3Ccircle cx='164' cy='95' r='5' fill='%239b84e8'/%3E%3Ccircle cx='273' cy='657' r='5' fill='%239b84e8'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  inset:0!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 680' preserveAspectRatio='none'%3E%3Cpath d='M392 0 A328 340 0 0 0 392 680' fill='none' stroke='%23888aa7' stroke-opacity='.58' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
   mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);
  }
  #root .app>.top .tabs .tab:nth-of-type(1){--nav-x:33.511%;--nav-y:19.118%}
@@ -1630,4 +1630,16 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 }
 :root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h[aria-expanded="true"]>.small.muted{
  background:#4b4066;border-color:#a195c2;
+}
+
+/* 21.13 — bespoke orbital glyphs and continuous selected labels. */
+#root .app .orb-lesson-topic>.orb-topic-dot{display:none!important}
+#root .app .orb-lesson-hub-text:has(>.orb-refined-hub-icon)>svg:not(.orb-refined-hub-icon){display:none!important}
+#root .app .orb-lesson-hub-text>.orb-refined-hub-icon{flex:none;aspect-ratio:1;width:clamp(38px,4.3vw,62px)}
+@media(min-width:1000px){
+ #root .app>.top .tabs .tab svg{padding:21%}
+ #root .app>.top .tabs .tab.on::after{
+   left:calc(100% - 15px);padding-left:27px;
+   border-radius:0 999px 999px 0;
+ }
 }
