@@ -22,25 +22,38 @@
 
   /* ---------- Quant Terminal: decorative, deterministic market illustration ---------- */
   function backdrop() {
-    const prices=[373,357,365,333,344,304,313,286,306,268,280,242,257,217,231,194,207,165,176,143,155,119,128,92];
+    const prices=[392,374,386,352,362,322,330,293,314,277,284,247,253,210,230,196,205,157,165,129,142,100,115,78];
     const candles=prices.map((close,i)=>{
-      const open=i?prices[i-1]:close+15,x=54+i*23,y=Math.min(open,close),height=Math.max(4,Math.abs(close-open));
-      const rising=close<open;
-      return '<g opacity="'+(rising?.95:.52)+'"><path d="M'+x+' '+(y-10-i%4*4)+'V'+(y+height+10+i%3*3)+'" stroke="var(--orb-purple)" stroke-width="1.3"/><rect x="'+(x-6)+'" y="'+y+'" width="12" height="'+height+'" rx="1.8" fill="var(--orb-purple)" fill-opacity="'+(rising?.68:.25)+'" stroke="var(--orb-purple)" stroke-width=".8"/></g>';
+      const open=i?prices[i-1]:close+17,x=40+i*22,y=Math.min(open,close),h=Math.max(5,Math.abs(close-open)),up=close<open;
+      return '<g opacity="'+(up?.93:.59)+'"><path d="M'+x+' '+(y-13-i%4*4)+'V'+(y+h+12+i%3*4)+'" stroke="#c0aafc" stroke-width="1.2"/><rect x="'+(x-6.5)+'" y="'+y+'" width="13" height="'+h+'" rx="1" fill="url(#au-candle)" stroke="#c3aefc" stroke-width=".65"/></g>';
     }).join('');
-    const volumes=prices.map((p,i)=>{const h=17+Math.abs(p-(prices[i-1]||p+8))*1.6+(i%4)*7;return '<rect x="'+(48+i*23)+'" y="'+(489-h)+'" width="12" height="'+h+'" rx="2" fill="var(--orb-purple)" opacity="'+(.12+(i%5)*.045)+'"/>';}).join('');
-    let mesh='';
-    for(let row=0;row<14;row++){
-      const y=565+row*12;
-      mesh+='<path d="M-60 '+(y+38)+'C130 '+(y-125)+' 268 '+(y+105)+' 412 '+(y-15)+'S610 '+(y-65)+' 850 '+(y+28)+'" fill="none" stroke="var(--orb-purple)" stroke-width=".9" opacity="'+(.10+(13-row)*.013)+'" stroke-dasharray="1.5 6" stroke-linecap="round"/>';
+    let dots='',ridges='';
+    for(let row=0;row<30;row++){
+      const pts=[];
+      for(let col=0;col<62;col++){
+        const depth=row/29, u=col/61,x=-48+u*790+(u-.5)*depth*96;
+        const wave=Math.sin(u*8.2+depth*2.1)*36+Math.sin(u*15-depth*3)*15;
+        const y=565+depth*315+wave*(.55+depth*.75)-46*Math.exp(-Math.pow((u-.72)*5.2,2));
+        pts.push(x.toFixed(1)+' '+y.toFixed(1));
+        const op=(.20+.59*(1-depth))*(.55+.45*Math.sin(u*Math.PI));
+        dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.75+depth*.9).toFixed(2)+'" fill="#c4afff" opacity="'+op.toFixed(2)+'"/>';
+      }
+      if(row===3||row===11)ridges+='<path d="M'+pts.join('L')+'" fill="none" stroke="#c8b0ff" stroke-width="1" opacity=".31"/>';
     }
-    return '<svg class="au-terminal-art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-      '<defs><pattern id="au-grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="var(--orb-purple)" stroke-opacity=".11" stroke-width="1"/></pattern><clipPath id="au-terminal-clip"><path d="M0 0H790C755 313 720 606 570 900H0Z"/></clipPath><linearGradient id="au-terminal-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--orb-purple)" stop-opacity=".08"/><stop offset="1" stop-color="var(--orb-purple)" stop-opacity=".02"/></linearGradient></defs>'+
-      '<g clip-path="url(#au-terminal-clip)"><path d="M0 0H800V900H0Z" fill="url(#au-terminal-wash)"/><path d="M0 65H800V505H0Z" fill="url(#au-grid)"/>'+
-      '<g transform="translate(18 87)">'+candles+'<path d="M40 399C130 391 165 342 229 337S344 276 397 253 496 190 585 144" fill="none" stroke="var(--orb-purple)" stroke-width="1.7" opacity=".72"/>'+volumes+'</g>'+
-      '<path d="M-30 645C155 460 279 722 445 574S665 554 825 620" fill="none" stroke="var(--orb-purple)" stroke-width="1.6" opacity=".64"/>'+mesh+
-      '<path d="M-80 773C180 699 320 851 610 716" fill="none" stroke="var(--orb-purple)" opacity=".14" stroke-width="45"/>'+
-      '</g><path class="au-terminal-rim-halo" d="M790 0C755 313 720 606 570 900" fill="none" stroke="var(--orb-purple)" stroke-width="12" opacity=".11"/><path class="au-terminal-rim" d="M790 0C755 313 720 606 570 900" fill="none" stroke="var(--orb-purple)" stroke-width="1.8" opacity=".9"/>'+
+    const edge='M700 -10C681 254 605 587 478 910';
+    return '<svg class="au-terminal-art" viewBox="0 0 720 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<defs><pattern id="au-grid" width="45" height="50" patternUnits="userSpaceOnUse"><path d="M45 0H0V50" fill="none" stroke="#a99ce1" stroke-opacity=".085" stroke-width=".75"/></pattern>'+
+      '<clipPath id="au-terminal-clip"><path d="'+edge+'H0V-10Z"/></clipPath>'+
+      '<linearGradient id="au-terminal-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#222035"/><stop offset=".48" stop-color="#171820"/><stop offset="1" stop-color="#25203b"/></linearGradient>'+
+      '<radialGradient id="au-mesh-wash" cx=".46" cy=".68" r=".6"><stop stop-color="#8e6ade" stop-opacity=".2"/><stop offset="1" stop-color="#8e6ade" stop-opacity="0"/></radialGradient>'+
+      '<linearGradient id="au-candle"><stop stop-color="#7661b5" stop-opacity=".56"/><stop offset=".55" stop-color="#bca1f6" stop-opacity=".8"/><stop offset="1" stop-color="#e2d2ff" stop-opacity=".85"/></linearGradient>'+
+      '<linearGradient id="au-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a85dd" stop-opacity=".48"/><stop offset=".45" stop-color="#e5d5ff"/><stop offset=".75" stop-color="#bda5ff"/><stop offset="1" stop-color="#9275e1" stop-opacity=".65"/></linearGradient></defs>'+
+      '<g clip-path="url(#au-terminal-clip)"><rect width="720" height="900" fill="url(#au-terminal-wash)"/>'+
+      '<path d="M0 0H280C170 71 106 176 0 238Z" fill="#b29aea" opacity=".06"/>'+
+      '<rect y="77" width="720" height="446" fill="url(#au-grid)"/>'+
+      '<g transform="translate(6 82)">'+candles+'<path d="M26 426C104 405 129 371 180 348S260 329 308 290 377 234 418 210 486 170 565 135" fill="none" stroke="#c3adff" stroke-width="1.6" opacity=".85"/></g>'+
+      '<rect y="480" width="720" height="420" fill="url(#au-mesh-wash)"/><g class="au-terminal-mesh">'+ridges+dots+'</g></g>'+
+      '<path class="au-terminal-rim-halo" d="'+edge+'" fill="none" stroke="#ae91ff" stroke-width="16" opacity=".22"/><path class="au-terminal-rim" d="'+edge+'" fill="none" stroke="url(#au-rim)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+
       '</svg>';
   }
   function brand() {
@@ -75,7 +88,7 @@
   function body() {
     const u = C().user;
     if (mode === "login") return H("form", { onsubmit: e => { e.preventDefault(); if (!form.email || !form.pw) { err = "Enter your email and password."; return draw(); } run(() => C().signIn(form.email, form.pw)); } },
-      H("h2", null, "Sign in"), H("p", { class: "au-sub" }, "Welcome back. Pick up where you left off."), sso("Continue"),
+      H("h2", null, "Sign in"), sso("Continue"),
       field("Email", "email", "email", "email"), field("Password", "password", "pw", "current-password"), note(), pri("Sign in", "Signing in…"),
       H("div", { class: "au-links" }, H("button", { type: "button", onclick: () => go("forgot") }, "Forgot password?"), H("button", { type: "button", onclick: () => go("create") }, "Create account")));
     if (mode === "create") {

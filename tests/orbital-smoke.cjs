@@ -283,14 +283,19 @@ const { chromium } = require('playwright');
       await context.close();
     }
     // Isolated authentication previews: no real account or network authentication.
-    for(const [width,height] of [[1366,850],[390,844]]){
+    for(const [width,height] of [[1366,850],[1194,748],[390,844]]){
       const context=await browser.newContext({viewport:{width,height},colorScheme:'dark',serviceWorkers:'block'});
       await context.route('**/cloud.js',r=>r.fulfill({contentType:'application/javascript',body:"window.tipCloud={user:null,on:false,ready:()=>Promise.resolve(),needsVerify:()=>false,onChange:()=>{},signIn:()=>Promise.resolve(),google:()=>Promise.resolve(),resetPassword:()=>Promise.resolve(),signUp:()=>Promise.resolve()};"}));
       const page=await context.newPage();await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
       await page.locator('.au .au-card').waitFor();
       const check=await page.evaluate(()=>{const a=document.querySelector('.au'),m=document.querySelector('.au-main'),c=document.querySelector('.au-card'),art=document.querySelector('.au-terminal-art'),root=document.querySelector('#root'),r=c.getBoundingClientRect();return {grid:getComputedStyle(a).display,art:!!art,hidden:getComputedStyle(root).display==='none',overflow:document.documentElement.scrollWidth>innerWidth+1,formFits:r.left>=0&&r.right<=innerWidth+1,controls:!!m.querySelector('input[type=email]')&&!!m.querySelector('input[type=password]')}});
       if(check.grid!=='grid'||!check.art||!check.hidden||check.overflow||!check.formFits||!check.controls)throw Error('Quant terminal authentication layout failed '+JSON.stringify(check));
-      for(const theme of ['dark','light']){await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);await page.screenshot({path:'smoke-'+width+'-signin-'+theme+'.png'});}
+      for(const theme of ['dark','light']){
+        await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+        const appearance=await page.evaluate(()=>({palette:getComputedStyle(document.querySelector('.au')).getPropertyValue('--bg').trim(),width:document.querySelector('.au-card').getBoundingClientRect().width,dots:document.querySelectorAll('.au-terminal-mesh circle').length,theme:document.documentElement.getAttribute('data-theme')}));
+        if(appearance.palette!=='#171820'||appearance.width>371||appearance.dots<1500||appearance.theme!==theme)throw Error('Quant reference styling mismatch '+JSON.stringify(appearance));
+        await page.screenshot({path:'smoke-'+width+'-signin-'+theme+'.png'});
+      }
       await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByRole('heading',{name:'Create your account'}).waitFor();
       await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('button',{name:'Forgot password?'}).click();await page.getByRole('heading',{name:'Reset your password'}).waitFor();
       await page.getByRole('button',{name:'Back to sign in'}).click();await page.getByRole('heading',{name:'Sign in',exact:true}).waitFor();
