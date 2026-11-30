@@ -156,7 +156,7 @@ app.get('/app/:page',(req,res,next)=>{
   res.type('html').send(html);
 });
 app.get('/app/route-bridge.js',(req,res)=>res.sendFile(path.join(root,'paywall','route-bridge.js')));
-const assets=new Set(['anim.css','anim.js','app.css','app-orbital-v21.js','auth.css','auth.js','cards.css','cloud.js','dice3d.js','frac.js','lesson.css','manifest.webmanifest','motion.css','motion-orbital-v21.js','orbital-v21.css','orbital-v21.js','tip.css','ui.css']);
+const assets=new Set(['branding.css','anim.css','anim.js','app.css','app-orbital-v21.js','auth.css','auth.js','cards.css','cloud.js','dice3d.js','frac.js','lesson.css','manifest.webmanifest','motion.css','motion-orbital-v21.js','orbital-v21.css','orbital-v21.js','tip.css','ui.css']);
 app.use('/app',(req,res,next)=>{
   const p=req.path.slice(1);
   if(!assets.has(p)&&!(/^(data\/(?:trading|coding)\.json|(?:cards|icons|logos|clang|pyodide)\/[a-zA-Z0-9_./-]+)$/.test(p)&&!p.split('/').some(s=>s.startsWith('.')))) return res.sendStatus(404);
@@ -168,4 +168,4 @@ app.use((err,req,res,next)=>{
   console.error(err.code||err.name||'Request failed');
   res.status(err.status||503).json({error:'Unable to complete request. Please try again.'});
 });
-app.listen(port,()=>console.log('Orbital server listening on '+port));
+app.listen(port,()=>console.log('OrbiTrading server listening on '+port));

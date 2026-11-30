@@ -87,13 +87,13 @@ main.site-main{max-width:1080px;margin:30px auto;padding:0 24px 42px}.hero-publi
 footer{max-width:1080px;margin:auto;padding:0 24px 22px;font-size:12px;color:#686b81}.account-details{margin-top:20px}form{margin:0}#member-status{margin:20px 0}
 `;
 function shell(title,body,extra="",mode=""){
- return '<!doctype html><html lang="en"'+(mode?' data-members="'+mode+'"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' | Orbital</title><link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/public/site.css">'+extra+'</head><body>'+body+'</body></html>';
+ return '<!doctype html><html lang="en"'+(mode?' data-members="'+mode+'"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' | OrbiTrading</title><link rel="icon" href="/icons/icon-192.png"><link rel="stylesheet" href="/public/site.css">'+extra+'</head><body>'+body+'</body></html>';
 }
-function wrap(body){return '<header class="site"><a href="/" class="branding"><span class="mark" aria-hidden="true"></span> Trading Interview Practice</a><nav class="site-nav"><a href="/features">Features</a><a href="/pricing">Membership</a><a href="/account">Account</a><a class="button" href="/login">Sign in</a></nav></header><main class="site-main">'+body+'</main><footer>Orbital · Trading interview preparation</footer>';}
+function wrap(body){return '<header class="site"><a href="/" class="branding"><span class="mark" aria-hidden="true"></span> OrbiTrading</a><nav class="site-nav"><a href="/features">Features</a><a href="/pricing">Membership</a><a href="/account">Account</a><a class="button" href="/login">Sign in</a></nav></header><main class="site-main">'+body+'</main><footer>OrbiTrading · Trading interview preparation</footer>';}
 const descriptions={dashboard:"Track progress, mistakes and study streaks.",trading:"Practise trading interview questions by topic.",coding:"Work through programming questions.",lessons:"Study the techniques behind the questions.",trainers:"Build speed, accuracy and quantitative intuition.",games:"Practise market-making and trading decisions.",firms:"Prepare for firm-specific interview formats.",glossary:"Review useful trading terminology."};
 const tiles=Object.entries(tabs).map(([id,label])=>'<article class="tile"><h2>'+escape(label)+'</h2><p>'+escape(descriptions[id])+'</p></article>').join("");
-app.get("/",(req,res)=>res.send(shell("Home",wrap('<section class="hero-public"><div class="eyebrow">Orbital / Quant preparation</div><h1>Practise for your next trading interview.</h1><p>Questions, coding, lessons, trainers, market games and progress tracking in one workspace.</p><div class="actions"><a class="button primary" href="/pricing">Explore membership</a><a class="button" href="/app/dashboard">Open dashboard</a></div></section><section class="tiles">'+tiles+'</section>'))));
-app.get("/features",(req,res)=>res.send(shell("Features",wrap('<h1>Inside Orbital</h1><p>A connected workspace for trading interview preparation.</p><section class="tiles">'+tiles+'</section><div class="actions"><a class="button primary" href="/pricing">View membership</a></div>'))));
+app.get("/",(req,res)=>res.send(shell("Home",wrap('<section class="hero-public"><div class="eyebrow">OrbiTrading / Quant preparation</div><h1>Practise for your next trading interview.</h1><p>Questions, coding, lessons, trainers, market games and progress tracking in one workspace.</p><div class="actions"><a class="button primary" href="/pricing">Explore membership</a><a class="button" href="/app/dashboard">Open dashboard</a></div></section><section class="tiles">'+tiles+'</section>'))));
+app.get("/features",(req,res)=>res.send(shell("Features",wrap('<h1>Inside OrbiTrading</h1><p>A connected workspace for trading interview preparation.</p><section class="tiles">'+tiles+'</section><div class="actions"><a class="button primary" href="/pricing">View membership</a></div>'))));
 app.get("/public/site.css",(req,res)=>res.type("css").send(siteCss));
 app.get("/public/browser.js",(req,res)=>res.sendFile(path.join(root,"members/browser.js")));
 for(const name of ["cloud.js","auth.js","auth.css"])app.get("/public/"+name,(req,res)=>res.sendFile(path.join(root,name)));
@@ -179,13 +179,13 @@ const appHtml=original
 if(appHtml===original||appHtml.includes("navigator.serviceWorker.register")||!appHtml.includes('data-members="app"'))throw new Error("Protected shell transform failed; inspect index.html.");
 app.get("/app/:tab",(req,res,next)=>{
  if(!isTab(req.params.tab))return next();
- res.type("html").send(appHtml.replace("<title>Trading Interview Practice</title>","<title>"+escape(tabs[req.params.tab])+" | Orbital</title>"));
+ res.type("html").send(appHtml.replace("<title>OrbiTrading</title>","<title>"+escape(tabs[req.params.tab])+" | OrbiTrading</title>"));
 });
-const assets=["anim.css","anim.js","app.css","app-orbital-v21.js","auth.css","auth.js","cards.css","cloud.js","dice3d.js","frac.js","lesson.css","manifest.webmanifest","motion.css","motion-orbital-v21.js","orbital-v21.css","orbital-v21.js","tip.css","ui.css"];
+const assets=["branding.css","anim.css","anim.js","app.css","app-orbital-v21.js","auth.css","auth.js","cards.css","cloud.js","dice3d.js","frac.js","lesson.css","manifest.webmanifest","motion.css","motion-orbital-v21.js","orbital-v21.css","orbital-v21.js","tip.css","ui.css"];
 for(const asset of assets)app.get("/app/"+asset,(req,res)=>res.sendFile(path.join(root,asset)));
 for(const dir of ["data","cards","logos","icons","clang","pyodide"]){
  app.use("/app/"+dir,express.static(path.join(root,dir),{index:false,redirect:false,dotfiles:"deny",etag:false,lastModified:false,cacheControl:false,fallthrough:true}));
 }
 app.use((req,res)=>res.status(404).send("Not found."));
 app.use((error,req,res,next)=>{console.error("Request failed",error.code||error.name);if(res.headersSent)return next(error);res.status(500).send("Request failed.");});
-app.listen(Number(process.env.PORT||3000),"0.0.0.0",()=>console.log("Orbital member server listening"));
+app.listen(Number(process.env.PORT||3000),"0.0.0.0",()=>console.log("OrbiTrading member server listening"));
