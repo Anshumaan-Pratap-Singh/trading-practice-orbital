@@ -80,7 +80,8 @@ function measureRightStack(settling=false){
  const hero=view.querySelector('.hero'),grid=hero?.querySelector('.grid4'),main=grid?.querySelector('.stat'),daily=view.querySelector('.rd-daily');
  if(!hero||!grid||!main||!daily)return;
  const g=grid.getBoundingClientRect(),c=main.getBoundingClientRect(),hr=hero.getBoundingClientRect();
- const first=Math.ceil(Math.max(g.bottom-hr.top,c.bottom-hr.top)/scale+8);
+ const legend=hero.querySelector('.tip-key')?.getBoundingClientRect();
+ const first=Math.ceil(Math.max(g.bottom-hr.top,c.bottom-hr.top,legend?legend.bottom-hr.top:0)/scale+8);
  const set=(k,n)=>{const value=n+'px';if(view.style.getPropertyValue(k)!==value)view.style.setProperty(k,value)};
  set('--orb-first-row',first);
  const d=daily.getBoundingClientRect(),a=actions.getBoundingClientRect();
@@ -172,7 +173,7 @@ function animateNavigation(tabs){
  if(!prev||prev===active||reduced()||!halo.animate||!Number.isFinite(startY))return;
  const ellipseX=v=>(392-328*Math.sqrt(Math.max(0,1-((v*6.8-340)/340)**2)))/4;
  const mobile=innerWidth<1000,railH=parseFloat(getComputedStyle(tabs).getPropertyValue('--orb-arc-height'))||98;
- const curveY=v=>(25+160*(v/100)*(1-v/100))/98*railH/tabs.clientHeight*100;
+ const curveY=v=>(36+160*(v/100)*(1-v/100))/112*railH/tabs.clientHeight*100;
  const frames=Array.from({length:25},(_,i)=>{
    const q=i/24,xx=startX+(x-startX)*q,yy=startY+(y-startY)*q;
    const opacity=i===24?0:i===0?.45:Math.min(1,(1-q)*5);
