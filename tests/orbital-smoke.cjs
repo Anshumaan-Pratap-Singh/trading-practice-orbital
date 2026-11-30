@@ -88,7 +88,9 @@ const { chromium } = require('playwright');
       await page.waitForTimeout(350);
       await page.screenshot({path:'smoke-'+width+'-lessons-overview.png'});
 
+      const checkHeaderPalette=async()=>{const result=await page.locator('.orb-qbanner,.orb-lesson-library>.orb-topic-header').first().evaluate(el=>{const root=document.documentElement,original=root.getAttribute('data-theme'),results=[];try{for(const theme of ['light','dark']){root.setAttribute('data-theme',theme);const style=getComputedStyle(el);results.push({theme,bg:style.backgroundImage,tint:style.getPropertyValue('--orb-topic-tint').trim(),border:style.borderTopColor});}}finally{if(original===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',original);}return results;});if(result.some(r=>!r.bg.startsWith('linear-gradient(112deg')||!r.tint)||result[0].bg===result[1].bg)throw Error('Topic title palette missing '+JSON.stringify(result));};
       const checkTopicHeader=async()=>{
+        await checkHeaderPalette();
         const result=await page.locator('.orb-lesson-library>.orb-topic-header').evaluate(el=>{
           const s=getComputedStyle(el),h=el.querySelector('h2'),d=h.querySelector('.orb-topic-dot'),b=el.previousElementSibling.lastElementChild,p=el.querySelector('.orb-topic-progress');
           return {radius:s.borderTopLeftRadius,border:s.borderTopWidth,dot:getComputedStyle(d).display,crumb:getComputedStyle(b).fontWeight,separator:getComputedStyle(b,'::before').content,progress:!!p&&p.getBoundingClientRect().height>0,width:el.getBoundingClientRect().width,scroll:document.documentElement.scrollHeight,viewport:innerHeight};
@@ -157,6 +159,7 @@ const { chromium } = require('playwright');
       await page.locator('[data-trading-topic="Probability"]').click();
       await page.locator('.orb-trading-library .orb-question-row').first().waitFor();
       await page.waitForTimeout(350);
+      await checkHeaderPalette();
       const bounds=await page.evaluate(()=>{const v=document.querySelector('.orb-trading-library'),s=v.querySelector('.orb-qscroll'),f=v.querySelector('.orb-qfilters'),r=s.getBoundingClientRect();return {outer:document.documentElement.scrollHeight,view:v.scrollHeight-v.clientHeight,scroll:s.scrollHeight-s.clientHeight,bottom:r.bottom,filterBottom:f.getBoundingClientRect().bottom,top:r.top}});
       if(bounds.outer>height+2||bounds.view>2||bounds.scroll<=0||bounds.bottom>height+1||bounds.filterBottom>bounds.top+1)throw Error('Question library viewport fit failed '+JSON.stringify(bounds));
       const firstTitle=await page.locator('.orb-question-row .qt').first().innerText();
@@ -180,6 +183,7 @@ const { chromium } = require('playwright');
       await page.locator('[data-coding-topic]').first().click();
       await page.locator('.orb-coding-library .orb-question-row').first().waitFor();
       await page.waitForTimeout(250);
+      await checkHeaderPalette();
       const codingBounds=await page.evaluate(()=>{const v=document.querySelector('.orb-coding-library'),s=v.querySelector('.orb-qscroll'),f=v.querySelector('.orb-qfilters'),r=s.getBoundingClientRect();const before=f.getBoundingClientRect().top;s.scrollTop=140;const drift=Math.abs(f.getBoundingClientRect().top-before);s.scrollTop=0;return {outer:document.documentElement.scrollHeight,view:v.scrollHeight-v.clientHeight,bottom:r.bottom,height:r.height,drift,overflow:getComputedStyle(s).overflowY}});
       if(codingBounds.outer>height+2||codingBounds.view>2||codingBounds.bottom>height+1||codingBounds.height<120||codingBounds.drift>1||codingBounds.overflow!=='auto')throw Error('Coding library viewport fit failed '+JSON.stringify(codingBounds));
       await page.getByRole('textbox',{name:'Search problems'}).fill('zzzznotarealproblemzzzz');

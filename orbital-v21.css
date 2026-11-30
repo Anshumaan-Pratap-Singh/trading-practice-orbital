@@ -1724,14 +1724,21 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
   visibility:hidden!important;pointer-events:none!important;
  }
 }
-/* Stronger category-specific colour, fading naturally across the whole card. */
+/* 21.20 — one shared category palette for overview cards and topic title cards.
+   Keep the existing headers, progress, breadcrumbs and layout untouched. */
 #root .app .orb-lesson-topic{
- background:linear-gradient(112deg,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 22%,var(--surface)) 0%,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 11%,var(--surface)) 65%,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 5%,var(--surface)) 100%);
- border-color:color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 42%,var(--line));
+ --orb-topic-tint:var(--lesson-color,var(--orb-purple));
 }
-:root[data-theme=dark] #root .app .orb-lesson-topic{
- background:linear-gradient(112deg,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 29%,var(--surface)) 0%,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 17%,var(--surface)) 62%,color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 8%,var(--surface)) 100%);
- border-color:color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 55%,var(--line));
+#root .app :is(.orb-qbanner,.orb-lesson-library>.orb-topic-header){
+ --orb-topic-tint:var(--question-color,var(--lesson-color,var(--orb-purple)));
+}
+#root .app :is(.orb-lesson-topic,.orb-qbanner,.orb-lesson-library>.orb-topic-header){
+ background:linear-gradient(112deg,color-mix(in srgb,var(--orb-topic-tint) 22%,var(--surface)) 0%,color-mix(in srgb,var(--orb-topic-tint) 11%,var(--surface)) 65%,color-mix(in srgb,var(--orb-topic-tint) 5%,var(--surface)) 100%);
+ border-color:color-mix(in srgb,var(--orb-topic-tint) 42%,var(--line));
+}
+:root[data-theme=dark] #root .app :is(.orb-lesson-topic,.orb-qbanner,.orb-lesson-library>.orb-topic-header){
+ background:linear-gradient(112deg,color-mix(in srgb,var(--orb-topic-tint) 29%,var(--surface)) 0%,color-mix(in srgb,var(--orb-topic-tint) 17%,var(--surface)) 62%,color-mix(in srgb,var(--orb-topic-tint) 8%,var(--surface)) 100%);
+ border-color:color-mix(in srgb,var(--orb-topic-tint) 55%,var(--line));
 }
 #root .app .orb-lesson-topic:hover,#root .app .orb-lesson-topic:focus-visible{
  border-color:var(--lesson-color,var(--orb-purple));
