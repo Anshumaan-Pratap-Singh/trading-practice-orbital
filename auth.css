@@ -173,3 +173,39 @@ html.au-gate #root{display:none}
 /* 21.24 — dense quantitative illustration, restrained neon highlights. */
 .au .au-bg .au-market-chart{font-variant-numeric:tabular-nums}
 .au .au-bg .au-terminal-mesh{shape-rendering:geometricPrecision}
+
+/* 21.25 — keep saved-credential autofill inside the orbital pill.
+   A solid, matching inset paint covers WebKit's native yellow autofill fill.
+   Keep autocomplete and password-manager integration enabled. */
+.au .au-inp,.au .au-compact .au-inp{
+ --au-field-fill:#20212c;
+ background:var(--au-field-fill);
+ overflow:hidden;
+}
+.au .au-inp input{
+ min-width:0;
+ background:transparent;
+ border:0;
+ border-radius:999px;
+ appearance:none;
+ -webkit-appearance:none;
+ color:var(--text);
+ -webkit-text-fill-color:var(--text);
+ caret-color:var(--text);
+}
+.au .au-inp input:-webkit-autofill,
+.au .au-inp input:-webkit-autofill:hover,
+.au .au-inp input:-webkit-autofill:focus,
+.au .au-inp input:-webkit-autofill:active{
+ -webkit-text-fill-color:var(--text)!important;
+ caret-color:var(--text)!important;
+ -webkit-box-shadow:0 0 0 1000px var(--au-field-fill) inset!important;
+ box-shadow:0 0 0 1000px var(--au-field-fill) inset!important;
+ border-radius:999px;
+}
+.au .au-inp input:autofill{
+ color:var(--text)!important;
+ -webkit-text-fill-color:var(--text)!important;
+ caret-color:var(--text)!important;
+ box-shadow:0 0 0 1000px var(--au-field-fill) inset!important;
+}

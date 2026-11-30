@@ -296,6 +296,23 @@ const { chromium } = require('playwright');
         if(appearance.palette!=='#171820'||appearance.width>371||appearance.dots<2100||!appearance.chart||appearance.depth||appearance.artLabels!==0||appearance.theme!==theme)throw Error('Quant reference styling mismatch '+JSON.stringify(appearance));
         await page.screenshot({path:'smoke-'+width+'-signin-'+theme+'.png'});
       }
+      // Check filled fields retain the same rounded, dark paint and autocomplete semantics.
+      await page.locator('.au input[type=email]').fill('preview@example.invalid');
+      await page.locator('.au input[type=password]').fill('Preview123');
+      const fieldPaint=await page.locator('.au .au-inp input').evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),p=getComputedStyle(n.parentElement);return {radius:s.borderRadius,overflow:p.overflow,bg:p.backgroundColor,autocomplete:n.autocomplete};}));
+      if(fieldPaint.length!==2||fieldPaint.some(x=>x.radius!=='999px'||x.overflow!=='hidden'||x.bg!=='rgb(32, 33, 44)')||fieldPaint[0].autocomplete!=='email'||fieldPaint[1].autocomplete!=='current-password')throw Error('Auth field paint or autocomplete mismatch '+JSON.stringify(fieldPaint));
+      const cdp=await context.newCDPSession(page);
+      await cdp.send('DOM.enable');await cdp.send('CSS.enable');
+      const {root:authRoot}=await cdp.send('DOM.getDocument');
+      const {nodeIds:authInputs}=await cdp.send('DOM.querySelectorAll',{nodeId:authRoot.nodeId,selector:'.au .au-inp input'});
+      for(const nodeId of authInputs){
+        await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['autofill']});
+      }
+      await page.screenshot({path:'smoke-'+width+'-signin-filled.png'});
+      for(const nodeId of authInputs)await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:[]});
+      await cdp.detach();
+      await page.locator('.au input[type=email]').fill('');
+      await page.locator('.au input[type=password]').fill('');
       await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByRole('heading',{name:'Create your account'}).waitFor();
       await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.getByRole('button',{name:'Forgot password?'}).click();await page.getByRole('heading',{name:'Reset your password'}).waitFor();
       await page.getByRole('button',{name:'Back to sign in'}).click();await page.getByRole('heading',{name:'Sign in',exact:true}).waitFor();
