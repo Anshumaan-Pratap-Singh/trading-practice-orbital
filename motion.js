@@ -131,9 +131,6 @@
     if (e.target.closest && e.target.closest('.top .tabs .tab')) arm();
   }, true);
   window.addEventListener('hashchange', function () {
-    /* a tab click has already faded the new page in before this event arrives; arming again made it
-       fade a second time from 35%, so the page flashed (worst on Lessons, which takes longest to draw) (25 Nov) */
-    if (pageBusy) return;
     arm();
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (armedAt) { armedAt = 0; pageIn(); } }); });
   });
@@ -155,16 +152,15 @@
   }, true);
 
   /* ---------- accordions slide open and closed ---------- */
-  var BODY = '.trk-accp, .trk-fl, .trk2-body, .tip-sheet-grid';
+  var BODY = '.trk-accp, .trk-fl, .trk2-body'; /* the formula sheet slides with CSS (tip.css .tip-sheet-wrap) */
   function slide(el, open, done) {
     var h = el.scrollHeight;
     el.style.overflow = 'hidden';
-    /* closing keeps its last frame (fill) until the node is removed, so it never springs back for a frame (24 Nov) */
     var a = el.animate(open
       ? [{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }]
       : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
-      { duration: BASE, easing: EASE, fill: open ? 'none' : 'forwards' });
-    a.onfinish = a.oncancel = function () { if (done) done(); el.style.overflow = ''; if (!open) requestAnimationFrame(function () { a.cancel(); }); };
+      { duration: BASE, easing: EASE });
+    a.onfinish = a.oncancel = function () { el.style.overflow = ''; if (done) done(); };
   }
   /* every native <details> (Tracker by month, "How it's graded", reviews) */
   document.addEventListener('click', function (e) {
@@ -177,11 +173,8 @@
     det.__anim = true;
     det.style.overflow = 'hidden';
     if (det.open) {
-      /* hold the closed height until the content is hidden: without fill the box sprang back open
-         for one frame before closing, which showed as a flicker, mostly on phones (24 Nov) */
-      var a = det.animate([{ height: startH + 'px' }, { height: sum.offsetHeight + 'px' }], { duration: BASE, easing: EASE, fill: 'forwards' });
-      a.onfinish = function () { det.open = false; det.style.overflow = ''; det.__anim = false; requestAnimationFrame(function () { a.cancel(); }); };
-      a.oncancel = function () { det.style.overflow = ''; det.__anim = false; };
+      var a = det.animate([{ height: startH + 'px' }, { height: sum.offsetHeight + 'px' }], { duration: BASE, easing: EASE });
+      a.onfinish = a.oncancel = function () { det.open = false; det.style.overflow = ''; det.__anim = false; };
     } else {
       det.open = true;
       var endH = det.offsetHeight;
@@ -200,10 +193,6 @@
   }
   function exitPop(node) {
     node.style.pointerEvents = 'none';
-    /* put back in the page, the node would replay its CSS entry animation (opacity 0) for a frame before
-       the exit started: the dropdown blinked out and back as it closed. Switch that animation off first (24 Nov). */
-    node.style.animation = 'none';
-    if (node.firstElementChild) node.firstElementChild.style.animation = 'none';
     var inner = node.classList.contains('scrim') ? node.firstElementChild : null;
     if (inner) inner.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }], { duration: OUT, easing: 'ease-in', fill: 'forwards' });
     var a = node.animate(inner
@@ -281,4 +270,40 @@
     });
     first.observe(document.body, { childList: true, subtree: true });
   }
+})();
+
+/* ---------- SVG (SMIL) animations (27 Nov) ----------
+   Lessons, Trainers and Market Games cards carry ~900 <animate> elements in their illustrations. All
+   running at once made those pages, and opening the formula sheet, lag on phones. Now an animated <svg>
+   plays only while it is on screen (card art: at least half visible) and pauses during scrolling. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var vis = new Set(), scrolling = false, t = 0;
+  function apply(s) { try { if (vis.has(s) && !scrolling) s.unpauseAnimations(); else s.pauseAnimations(); } catch (_) { } }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); apply(e.target); });
+  }, { threshold: 0.5 });
+  var seen = new WeakSet();
+  function scan(root) {
+    var list = root.querySelectorAll('animate, animateTransform, animateMotion, set');
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i].ownerSVGElement;
+      while (s && s.ownerSVGElement) s = s.ownerSVGElement;
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      try { s.pauseAnimations(); } catch (_) { }
+      io.observe(s);
+    }
+  }
+  var pending = false;
+  new MutationObserver(function () {
+    if (pending) return; pending = true;
+    requestAnimationFrame(function () { pending = false; scan(document); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  scan(document);
+  window.addEventListener('scroll', function () {
+    if (!scrolling) { scrolling = true; vis.forEach(apply); }
+    clearTimeout(t);
+    t = setTimeout(function () { scrolling = false; vis.forEach(apply); }, 160);
+  }, { passive: true, capture: true });
 })();

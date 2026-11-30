@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maths Workbook</title>
+<title>Trading Interview Practice</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Workbook">
+<meta name="apple-mobile-web-app-title" content="Trading Practice">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#254068">
 <script>
-(function(){var t=null;try{t=localStorage.getItem('wb-theme');}catch(e){}
+(function(){var t=null;try{t=localStorage.getItem('tradermath-theme');}catch(e){}
 if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
 document.documentElement.setAttribute('data-theme',t);
-try{document.documentElement.setAttribute('data-size',localStorage.getItem('wb-size')==='big'?'big':'normal');}catch(e){}})();
+try{document.documentElement.setAttribute('data-size',localStorage.getItem('tip-size')==='big'?'big':'normal');}catch(e){}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,18 +26,21 @@ try{document.documentElement.setAttribute('data-size',localStorage.getItem('wb-s
 <link rel="stylesheet" href="anim.css">
 <link rel="stylesheet" href="tip.css">
 <link rel="stylesheet" href="motion.css">
-<link rel="stylesheet" href="ma.css">
+<link rel="stylesheet" href="lesson.css">
+<link rel="stylesheet" href="auth.css">
 </head>
 <body>
 <div id="root"></div>
+<script src="dice3d.js"></script>
+<script src="cloud.js"></script>
+<script src="auth.js"></script>
 <script src="app.js"></script>
 <script src="anim.js"></script>
 <script src="motion.js"></script>
 <script>
-/* home-screen app (26 Nov): offline cache only on the GitHub Pages copy, never inside the Claude artifact */
-if ('serviceWorker' in navigator && window.top === window && (/\.(github\.io|workers\.dev)$/.test(location.hostname) || location.hostname === 'localhost')) {
+/* offline Home Screen app: only on the GitHub Pages site (and local testing), never in the Claude artifact or the Android app */
+if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
-}
 </script>
 <script>
 /* Android app: edge to edge everywhere; light bar icons on the navy sign-in screens and in dark mode, dark icons otherwise (27 Nov) */
