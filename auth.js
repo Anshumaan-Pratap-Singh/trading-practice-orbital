@@ -22,38 +22,96 @@
 
   /* ---------- Quant Terminal: decorative, deterministic market illustration ---------- */
   function backdrop() {
-    const prices=[392,374,386,352,362,322,330,293,314,277,284,247,253,210,230,196,205,157,165,129,142,100,115,78];
-    const candles=prices.map((close,i)=>{
-      const open=i?prices[i-1]:close+17,x=40+i*22,y=Math.min(open,close),h=Math.max(5,Math.abs(close-open)),up=close<open;
-      return '<g opacity="'+(up?.93:.59)+'"><path d="M'+x+' '+(y-13-i%4*4)+'V'+(y+h+12+i%3*4)+'" stroke="#c0aafc" stroke-width="1.2"/><rect x="'+(x-6.5)+'" y="'+y+'" width="13" height="'+h+'" rx="1" fill="url(#au-candle)" stroke="#c3aefc" stroke-width=".65"/></g>';
-    }).join('');
-    let dots='',ridges='';
-    for(let row=0;row<30;row++){
-      const pts=[];
-      for(let col=0;col<62;col++){
-        const depth=row/29, u=col/61,x=-48+u*790+(u-.5)*depth*96;
-        const wave=Math.sin(u*8.2+depth*2.1)*36+Math.sin(u*15-depth*3)*15;
-        const y=565+depth*315+wave*(.55+depth*.75)-46*Math.exp(-Math.pow((u-.72)*5.2,2));
-        pts.push(x.toFixed(1)+' '+y.toFixed(1));
-        const op=(.20+.59*(1-depth))*(.55+.45*Math.sin(u*Math.PI));
-        dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(.75+depth*.9).toFixed(2)+'" fill="#c4afff" opacity="'+op.toFixed(2)+'"/>';
-      }
-      if(row===3||row===11)ridges+='<path d="M'+pts.join('L')+'" fill="none" stroke="#c8b0ff" stroke-width="1" opacity=".31"/>';
+    // All market figures are illustrative, deterministic and independent of the account.
+    let seed=712;const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
+    const f=n=>Number(n).toFixed(1), path=(points)=>'M'+points.map(p=>p.map(f).join(' ')).join('L');
+    const text=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+s+'</text>';
+    const edge='M707 -12C688 246 624 572 470 912';
+    const prices=[];let p=315;
+    for(let i=0;i<49;i++){p+=-3.45+(rand()-.46)*23+Math.sin(i*.39)*2.8;prices.push(p);}
+    let candles='',volumes='',mid=[],upper=[],lower=[];
+    for(let i=0;i<prices.length;i++){
+      const close=prices[i],open=i?prices[i-1]:close+9,x=43+i*10.8,y=Math.min(open,close),h=Math.max(2.6,Math.abs(open-close)),up=close<open;
+      candles+='<g opacity="'+(up?.94:.70)+'"><path d="M'+f(x)+' '+f(y-4-rand()*11)+'V'+f(y+h+4+rand()*12)+'" stroke="'+(up?'#cab8ff':'#8d80bc')+'" stroke-width=".85"/><rect x="'+f(x-3.1)+'" y="'+f(y)+'" width="6.2" height="'+f(h)+'" rx=".65" fill="'+(up?'url(#au-candle)':'#4a426a')+'" stroke="'+(up?'#d8c5ff':'#a194cf')+'" stroke-width=".65"/></g>';
+      const v=7+Math.abs(open-close)*1.8+rand()*12;
+      volumes+='<rect x="'+f(x-3.1)+'" y="'+f(405-v)+'" width="6.2" height="'+f(v)+'" rx=".8" fill="#ad94f1" opacity="'+(up?.31:.13)+'"/>';
+      const mean=prices.slice(Math.max(0,i-7),i+1).reduce((a,b)=>a+b,0)/Math.min(i+1,8);
+      mid.push([x,mean+4]);upper.push([x,mean-25-6*Math.sin(i*.25)]);lower.push([x,mean+27+9*Math.sin(i*.22)]);
     }
-    const edge='M700 -10C681 254 605 587 478 910';
+    let grid='',labels='';
+    for(let i=0;i<7;i++){let y=84+i*45;grid+='<path d="M32 '+y+'H585" stroke="#9889bd" stroke-opacity=".13" stroke-dasharray="2 5"/>';labels+=text(590,y+3,(105.5-i*.75).toFixed(2),'fill="#aaa2c7" font-size="9" opacity=".65"');}
+    for(let i=0;i<8;i++){let x=43+i*72;grid+='<path d="M'+x+' 62V410" stroke="#9889bd" stroke-opacity=".10"/>';labels+=text(x,427,String(9+Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00'),'fill="#a8a0bf" font-size="9" opacity=".66"');}
+    const band=path(upper)+'L'+lower.slice().reverse().map(p=>p.map(f).join(' ')).join('L')+'Z';
+    // Isometric volatility surface: perspective lattice, shaded facets, dense point lights.
+    const R=34,C=65,vertices=[];
+    for(let row=0;row<R;row++){
+      const t=row/(R-1),line=[];
+      for(let col=0;col<C;col++){
+        const u=col/(C-1),k=u*2-1;
+        const z=71*Math.exp(-Math.pow((u-.66)*4.8,2)-Math.pow((t-.38)*3.4,2))
+          +37*Math.exp(-Math.pow((u-.23)*5.2,2)-Math.pow((t-.70)*4.5,2))
+          +16*Math.sin(u*12+t*5)+9*Math.cos(u*22-t*8);
+        line.push([296+k*(222+t*258)+t*40,531+t*343-z*(.65+t*.55),z]);
+      }
+      vertices.push(line);
+    }
+    let mesh='',facets='',wires='',highlights='';
+    for(let row=0;row<R;row++){
+      const t=row/(R-1),line=vertices[row];
+      if(row<R-1)for(let col=0;col<C-1;col+=2){
+        const a=line[col],b=line[col+2],c=vertices[row+1][col+2],d=vertices[row+1][col];
+        if(!b||!c)continue;
+        const z=(a[2]+b[2]+c[2]+d[2])/4;
+        facets+='<path d="'+path([a.slice(0,2),b.slice(0,2),c.slice(0,2),d.slice(0,2)])+'Z" fill="#9275df" opacity="'+(.018+Math.max(0,z)*.0009).toFixed(3)+'"/>';
+      }
+      if(row%2===0)wires+='<path d="'+path(line.map(p=>p.slice(0,2)))+'" fill="none" stroke="#9b83df" stroke-width=".65" opacity="'+(.14+t*.10).toFixed(2)+'"/>';
+      if(row===9||row===19)highlights+='<path d="'+path(line.map(p=>p.slice(0,2)))+'" fill="none" stroke="#d0baff" stroke-width="1.25" opacity=".55"/>';
+      for(let col=0;col<C;col++){
+        const v=line[col],op=(.17+.40*t+Math.max(0,v[2])*.003)*(.60+.4*Math.sin(col/(C-1)*Math.PI));
+        mesh+='<circle cx="'+f(v[0])+'" cy="'+f(v[1])+'" r="'+(.56+t*.82+(col%8===0?.25:0)).toFixed(2)+'" fill="#d4c0ff" opacity="'+Math.min(.92,op).toFixed(2)+'"/>';
+      }
+    }
+    for(let col=0;col<C;col+=4)wires+='<path d="'+path(vertices.map(r=>r[col].slice(0,2)))+'" fill="none" stroke="#a58ae7" stroke-width=".65" opacity=".17"/>';
+    // Small order-flow instrument; bars and rows are data-like, not live quotes.
+    let depth='',depthPoints=[];
+    for(let i=0;i<12;i++){
+      const y=15+i*15,qty=Math.round(170+rand()*680),bar=12+qty/11;
+      depth+=text(10,y+4,(102.75+(5-i)*.05).toFixed(2),'font-size="9" fill="#b1a6ca"')+
+        '<rect x="65" y="'+f(y-5)+'" width="'+f(bar)+'" height="10" rx="1.5" fill="'+(i<6?'#a98ce9':'#7285c4')+'" opacity="'+(.16+qty/2000).toFixed(2)+'"/>'+
+        text(154,y+4,qty,'font-size="9" text-anchor="end" fill="#c7bedf"');
+      depthPoints.push([65+bar,y]);
+    }
+    let orbits='';
+    for(let i=0;i<7;i++)orbits+='<ellipse cx="316" cy="618" rx="'+(230+i*23)+'" ry="'+(95+i*12)+'" transform="rotate(-17 316 618)" fill="none" stroke="#b39bec" stroke-width=".65" opacity="'+(.10-i*.009).toFixed(3)+'"/>';
     return '<svg class="au-terminal-art" viewBox="0 0 720 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
-      '<defs><pattern id="au-grid" width="45" height="50" patternUnits="userSpaceOnUse"><path d="M45 0H0V50" fill="none" stroke="#a99ce1" stroke-opacity=".085" stroke-width=".75"/></pattern>'+
-      '<clipPath id="au-terminal-clip"><path d="'+edge+'H0V-10Z"/></clipPath>'+
-      '<linearGradient id="au-terminal-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#222035"/><stop offset=".48" stop-color="#171820"/><stop offset="1" stop-color="#25203b"/></linearGradient>'+
-      '<radialGradient id="au-mesh-wash" cx=".46" cy=".68" r=".6"><stop stop-color="#8e6ade" stop-opacity=".2"/><stop offset="1" stop-color="#8e6ade" stop-opacity="0"/></radialGradient>'+
-      '<linearGradient id="au-candle"><stop stop-color="#7661b5" stop-opacity=".56"/><stop offset=".55" stop-color="#bca1f6" stop-opacity=".8"/><stop offset="1" stop-color="#e2d2ff" stop-opacity=".85"/></linearGradient>'+
-      '<linearGradient id="au-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a85dd" stop-opacity=".48"/><stop offset=".45" stop-color="#e5d5ff"/><stop offset=".75" stop-color="#bda5ff"/><stop offset="1" stop-color="#9275e1" stop-opacity=".65"/></linearGradient></defs>'+
+      '<defs><clipPath id="au-terminal-clip"><path d="'+edge+'H0V-12Z"/></clipPath>'+
+      '<linearGradient id="au-terminal-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#222034"/><stop offset=".48" stop-color="#161720"/><stop offset="1" stop-color="#29233e"/></linearGradient>'+
+      '<radialGradient id="au-mesh-wash" cx=".55" cy=".63" r=".65"><stop stop-color="#8f65df" stop-opacity=".25"/><stop offset="1" stop-color="#8f65df" stop-opacity="0"/></radialGradient>'+
+      '<linearGradient id="au-candle"><stop stop-color="#7661b5"/><stop offset=".6" stop-color="#bca1f6"/><stop offset="1" stop-color="#e2d2ff"/></linearGradient>'+
+      '<linearGradient id="au-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a85dd" stop-opacity=".48"/><stop offset=".45" stop-color="#e5d5ff"/><stop offset=".75" stop-color="#bda5ff"/><stop offset="1" stop-color="#9275e1" stop-opacity=".65"/></linearGradient>'+
+      '<linearGradient id="au-chart-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b49af8" stop-opacity=".16"/><stop offset="1" stop-color="#b49af8" stop-opacity="0"/></linearGradient>'+
+      '<linearGradient id="au-panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29263c" stop-opacity=".89"/><stop offset="1" stop-color="#191a26" stop-opacity=".83"/></linearGradient></defs>'+
       '<g clip-path="url(#au-terminal-clip)"><rect width="720" height="900" fill="url(#au-terminal-wash)"/>'+
-      '<path d="M0 0H280C170 71 106 176 0 238Z" fill="#b29aea" opacity=".06"/>'+
-      '<rect y="77" width="720" height="446" fill="url(#au-grid)"/>'+
-      '<g transform="translate(6 82)">'+candles+'<path d="M26 426C104 405 129 371 180 348S260 329 308 290 377 234 418 210 486 170 565 135" fill="none" stroke="#c3adff" stroke-width="1.6" opacity=".85"/></g>'+
-      '<rect y="480" width="720" height="420" fill="url(#au-mesh-wash)"/><g class="au-terminal-mesh">'+ridges+dots+'</g></g>'+
-      '<path class="au-terminal-rim-halo" d="'+edge+'" fill="none" stroke="#ae91ff" stroke-width="16" opacity=".22"/><path class="au-terminal-rim" d="'+edge+'" fill="none" stroke="url(#au-rim)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+
+      '<path d="M-60 170C80 30 150 -30 355 -20" fill="none" stroke="#b29aea" stroke-width="65" opacity=".035"/>'+
+      '<g font-family="Inter, sans-serif" class="au-market-chart"><g transform="translate(0 37)">'+
+      text(34,8,'MARKET STRUCTURE','font-size="10" font-weight="600" letter-spacing="2.4" fill="#c0b2e8"')+
+      text(34,27,'Price action / order flow','font-size="13" fill="#e1d9f5"')+
+      text(575,9,'ILLUSTRATIVE','text-anchor="end" font-size="8.5" letter-spacing="1.4" fill="#a49bbf"')+
+      grid+labels+'<path d="'+path(mid)+'L561 405H43Z" fill="url(#au-chart-area)"/>'+
+      '<path d="'+band+'" fill="#ad95f0" opacity=".07"/><path d="'+path(upper)+'" fill="none" stroke="#9f88da" stroke-width=".8" stroke-dasharray="4 5" opacity=".38"/><path d="'+path(lower)+'" fill="none" stroke="#9f88da" stroke-width=".8" stroke-dasharray="4 5" opacity=".38"/>'+
+      volumes+candles+'<path d="'+path(mid)+'" fill="none" stroke="#cbb6ff" stroke-width="1.5" opacity=".82"/>'+
+      '<path d="M35 405H581" stroke="#8d80aa" opacity=".34"/><circle cx="'+f(mid.at(-1)[0])+'" cy="'+f(mid.at(-1)[1])+'" r="3.4" fill="#e4d4ff"/>'+
+      '</g></g>'+
+      '<rect y="460" width="720" height="440" fill="url(#au-mesh-wash)"/>'+orbits+
+      '<g class="au-terminal-mesh">'+facets+wires+highlights+mesh+'</g>'+
+      '<g font-family="Inter, sans-serif" transform="translate(27 481)">'+text(0,0,'VOLATILITY SURFACE','font-size="10" letter-spacing="2.2" fill="#c0b2e8"')+
+      text(0,17,'Implied volatility / strike / maturity','font-size="10" fill="#a49bbf"')+'</g>'+
+      '<g class="au-order-depth" transform="translate(411 355)" font-family="ui-monospace, monospace">'+
+      '<rect width="170" height="225" rx="13" fill="url(#au-panel)" stroke="#766398" stroke-opacity=".65"/>'+
+      text(12,20,'ORDER DEPTH','font-size="9" letter-spacing="1.2" fill="#c9b9ee"')+
+      '<path d="M12 30H158" stroke="#7d6d9b" opacity=".45"/><g transform="translate(0 33)">'+depth+'</g></g>'+
+      '<g transform="translate(33 865)" font-family="Inter, sans-serif">'+text(0,0,'σ(K,T)','font-size="13" font-style="italic" fill="#c2adef"')+text(61,0,'QUANTITATIVE RESEARCH','font-size="8.5" letter-spacing="1.5" fill="#9e92bd"')+'</g>'+
+      '</g><path class="au-terminal-rim-halo" d="'+edge+'" fill="none" stroke="#ae91ff" stroke-width="16" opacity=".20"/><path class="au-terminal-rim" d="'+edge+'" fill="none" stroke="url(#au-rim)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+
       '</svg>';
   }
   function brand() {

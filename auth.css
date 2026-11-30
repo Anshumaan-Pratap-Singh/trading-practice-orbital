@@ -169,3 +169,8 @@ html.au-gate #root{display:none}
  .au .au-card,.au .au-card.au-compact{max-width:370px;padding:22px 18px;background:#171820f5;border:1px solid var(--line);border-radius:24px}
  .au .au-top{margin-bottom:25px}
 }
+
+/* 21.24 — dense quantitative illustration, restrained neon highlights. */
+.au .au-bg .au-market-chart{font-variant-numeric:tabular-nums}
+.au .au-bg .au-terminal-mesh{shape-rendering:geometricPrecision}
+.au .au-bg .au-order-depth{font-variant-numeric:tabular-nums}
