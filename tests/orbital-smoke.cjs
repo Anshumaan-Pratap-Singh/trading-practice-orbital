@@ -87,10 +87,19 @@ const { chromium } = require('playwright');
       if(await page.locator('.orb-lesson-topic').count()!==9)throw Error('Lesson groups missing');
       await page.waitForTimeout(350);
       await page.screenshot({path:'smoke-'+width+'-lessons-overview.png'});
+
+      const checkTopicHeader=async()=>{
+        const result=await page.locator('.orb-lesson-library>.orb-topic-header').evaluate(el=>{
+          const s=getComputedStyle(el),h=el.querySelector('h2'),d=h.querySelector('.orb-topic-dot'),b=el.previousElementSibling.lastElementChild,p=el.querySelector('.orb-topic-progress');
+          return {radius:s.borderTopLeftRadius,border:s.borderTopWidth,dot:getComputedStyle(d).display,crumb:getComputedStyle(b).fontWeight,separator:getComputedStyle(b,'::before').content,progress:!!p&&p.getBoundingClientRect().height>0,width:el.getBoundingClientRect().width,scroll:document.documentElement.scrollHeight,viewport:innerHeight};
+        });
+        if(result.radius!=='20px'||result.border!=='1px'||result.dot!=='none'||Number(result.crumb)<600||!result.separator.includes('›')||!result.progress||result.width<200||result.scroll>result.viewport+2)throw Error('Shared topic header failed '+JSON.stringify(result));
+      };
       await page.locator('[data-lesson-group="prob"]').click();
       await page.locator('.orb-lesson-row .tart-svg').first().waitFor();
       if(await page.locator('.orb-lesson-row').count()!==3||await page.locator('.orb-lesson-row .tart-svg').count()!==3)throw Error('Original probability artwork or lessons missing');
       await page.waitForTimeout(350);
+      await checkTopicHeader();
       await page.screenshot({path:'smoke-'+width+'-lessons-topic.png'});
       await page.locator('[data-lesson-id="counting"] .start').click();
       await page.locator('.orb-lesson-detail .wb-lh h2').waitFor();
@@ -120,6 +129,7 @@ const { chromium } = require('playwright');
         const cards=await page.locator('.orb-practice-library .orb-lesson-row').count(),art=await page.locator('.orb-practice-library .tart-svg').count();
         if(cards!==(key==='trainers'?4:3)||cards!==art)throw Error('Original animated cards missing for '+key);
         await page.waitForTimeout(300);
+        await checkTopicHeader();
         await page.screenshot({path:'smoke-'+width+'-'+key+'-topic.png'});
         await page.locator('[data-practice-id="'+id+'"] .start').click();
         await page.locator('.view.game-view').waitFor();
