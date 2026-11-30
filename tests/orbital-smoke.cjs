@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
       await page.screenshot({path:'smoke-'+width+'-dashboard.png'});
       const check=await page.evaluate(()=>({width:innerWidth,height:innerHeight,body:document.documentElement.scrollHeight,app:document.querySelector('.app').getBoundingClientRect().height,build:getComputedStyle(document.querySelector('.brand .logo'),'::after').content,ring:document.querySelector('.hero .tip-ring svg').getAttribute('viewBox')}));
       console.log(JSON.stringify(check));
-      if(check.body>height+2||check.app>height+2||!check.build.includes('17')||!check.ring)throw Error('Orbital viewport or build check failed');
+      if(check.body>height+2||check.app>height+2||!check.build.includes('18')||!check.ring)throw Error('Orbital viewport or build check failed');
       const satellite=await page.evaluate(()=>[...document.querySelectorAll('.hero .grid4>.stat')].slice(1).map(el=>{const a=el.getBoundingClientRect(),b=el.lastElementChild.getBoundingClientRect();return {label:el.querySelector('.stat-lbl').textContent,overflow:Math.max(0,b.bottom-a.bottom)}}));console.log('satellite bounds',JSON.stringify(satellite));if(satellite.some(x=>x.overflow>2))throw Error('Satellite text overflow');
       const geometry=await page.evaluate(()=>{const rr=[...document.querySelectorAll('.hero .grid4>.stat')].map(e=>e.getBoundingClientRect());const a=rr[0],r=a.width/2;return rr.slice(1).map(b=>({diameterRatio:b.width/a.width,edgeGapRatio:(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)-r-b.width/2)/a.width}))});console.log('reference geometry',JSON.stringify(geometry));const expected=[176/320,164/320,162/320];if(geometry.some((g,i)=>Math.abs(g.diameterRatio-expected[i])>.025||Math.abs(g.edgeGapRatio-6/320)>.009))throw Error('Circle geometry differs from reference');
       const spacing=await page.evaluate(()=>{const m=document.querySelector('.rd-mist,.orb-empty-mist').getBoundingClientRect(),a=document.querySelector('.view:has(>.hero)>.tip-dash2:not(.rd-dash)').getBoundingClientRect(),w=document.querySelector('.view:has(>.hero)>.tip-weakcard:not(.rd-mist)').getBoundingClientRect();return {gap:a.top-m.bottom,ratio:(a.top-m.top)/m.width,actionsOverlapWeak:a.bottom-w.top}});console.log('right stack',JSON.stringify(spacing));if(spacing.gap<0||spacing.ratio<.45||spacing.ratio>.95||spacing.actionsOverlapWeak>2)throw Error('Right stack spacing differs from reference');
@@ -32,13 +32,20 @@ const { chromium } = require('playwright');
       await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
       for(const tab of ['Trading Questions','Coding Bank','Lessons','Trainers','Market Games','Firms','Glossary']){
         await page.locator('.top .tabs .tab').filter({hasText:tab}).click();
-        await page.waitForTimeout(350);
+        await page.waitForTimeout(100);
+        if(tab==='Trading Questions'){
+          const motion=await page.evaluate(()=>{const h=document.querySelector('.orb-nav-halo');return {running:h?.getAnimations().some(a=>a.playState==='running'),mask:getComputedStyle(document.querySelector('.top .tabs'),'::after').maskImage}});
+          console.log('orbit motion',JSON.stringify(motion));if(!motion.running||!motion.mask.includes('to right'))throw Error('Orbital guide mask or navigation animation missing');
+        }
+        await page.waitForTimeout(600);
+        const clearance=await page.evaluate(()=>{const t=document.querySelector('.top .tabs').getBoundingClientRect(),v=document.querySelector('.app>.view'),r=v.getBoundingClientRect();return r.left+parseFloat(getComputedStyle(v).paddingLeft)-t.left-t.width*.72});
+        if(clearance<10)throw Error(tab+' navigation arc intersects content gutter');
         const nextNav=await page.locator('.top .tabs .tab').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
         if(nextNav.some((r,i)=>r.some((v,j)=>Math.abs(v-navGeometry[i][j])>1)))throw Error(tab+' changes sidebar geometry');
         if(await page.evaluate(()=>document.documentElement.scrollHeight>innerHeight+2))throw Error(tab+' has outer scrolling');
         const shelf=await page.evaluate(async()=>{const v=document.querySelector('#root .app>.view'),f=v?.querySelector(':scope > .fbar');if(!v||!f)return null;v.scrollTop=0;await new Promise(requestAnimationFrame);const y=f.getBoundingClientRect().top;v.scrollTop=160;await new Promise(requestAnimationFrame);const delta=f.getBoundingClientRect().top-y;const scrolled=v.scrollTop;v.scrollTop=0;return {delta,scrolled,position:getComputedStyle(f).position}});console.log(tab+' filter shelf',JSON.stringify(shelf));if(shelf&&(shelf.position==='sticky'||(shelf.scrolled>5&&Math.abs(shelf.delta+shelf.scrolled)>2)))throw Error(tab+' search/filter shelf fails to scroll with results');
         const header=await page.evaluate(()=>{const view=document.querySelector('#root .app>.view'),bar=document.querySelector('#root .app>.stats-top'),controls=[...document.querySelectorAll('.top>.orb-settings-control')];if(!view)return null;view.scrollTop=160;const v=view.getBoundingClientRect(),b=bar.getBoundingClientRect();const bottom=Math.max(b.bottom,...controls.map(el=>el.getBoundingClientRect().bottom));const hit=document.elementFromPoint(v.left+v.width/2,b.bottom-3);return {viewTop:v.top,headerBottom:bottom,scrollTop:view.scrollTop,contentInBar:!!hit?.closest('.view')}});console.log(tab+' header clearance',JSON.stringify(header));if(header&&(header.viewTop<header.headerBottom+4||header.contentInBar))throw Error(tab+' overlaps fixed header');
-        if(tab==='Coding Bank'||tab==='Trading Questions'||tab==='Lessons')await page.screenshot({path:'smoke-'+width+'-'+tab.replaceAll(' ','-')+'-scrolled.png'});
+        if(tab==='Coding Bank'||tab==='Trading Questions'||tab==='Lessons'||tab==='Trainers')await page.screenshot({path:'smoke-'+width+'-'+tab.replaceAll(' ','-')+'-scrolled.png'});
         await page.evaluate(()=>{const view=document.querySelector('#root .app>.view');if(view)view.scrollTop=0});
       }
       await page.waitForTimeout(300);await page.screenshot({path:'smoke-'+width+'-glossary.png'});
