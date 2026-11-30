@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Validate and stage website
         run: |
-          node --check orbital-v8.js
+          node --check orbital-v9.js
           node --check app.js
           mkdir -p _site
           cp *.html *.css *.js *.webmanifest _site/
