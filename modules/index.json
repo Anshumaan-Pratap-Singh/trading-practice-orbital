@@ -1,0 +1,32 @@
+{
+ "modules": [
+  {
+   "id": "ma140",
+   "code": "MA140",
+   "title": "Mathematical Analysis I",
+   "short": "Analysis I",
+   "term": "Year 1 · Term 1",
+   "files": [
+    "module.json",
+    "lessons.json",
+    "drills.json",
+    "cards.json",
+    "exams.json"
+   ]
+  },
+  {
+   "id": "ma138",
+   "code": "MA138",
+   "title": "Sets and Numbers",
+   "short": "Sets and Numbers",
+   "term": "Year 1 · Term 1",
+   "files": [
+    "module.json",
+    "lessons.json",
+    "drills.json",
+    "cards.json",
+    "exams.json"
+   ]
+  }
+ ]
+}

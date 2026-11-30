@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Workbook</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workbook">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('wb-theme');}catch(e){}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+document.documentElement.setAttribute('data-theme',t);
+try{document.documentElement.setAttribute('data-size',localStorage.getItem('wb-size')==='big'?'big':'normal');}catch(e){}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="cards.css">
+<link rel="stylesheet" href="anim.css">
+<link rel="stylesheet" href="tip.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="ma.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="app.js"></script>
+<script src="anim.js"></script>
+<script src="motion.js"></script>
+<script>
+/* home-screen app (26 Nov): offline cache only on the GitHub Pages copy, never inside the Claude artifact */
+if ('serviceWorker' in navigator && window.top === window && (/\.(github\.io|workers\.dev)$/.test(location.hostname) || location.hostname === 'localhost')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script>
+/* Android app: edge to edge everywhere; light bar icons on the navy sign-in screens and in dark mode, dark icons otherwise (27 Nov) */
+(function(){if(!(window.WBAndroid&&(WBAndroid.setBars||WBAndroid.setEdge)))return;var last=null,set=WBAndroid.setBars?function(v){WBAndroid.setBars(v)}:function(v){WBAndroid.setEdge(v)};
+function chk(){var v=!!document.querySelector(".au,.au-splash")||document.documentElement.getAttribute("data-theme")==="dark";if(v!==last){last=v;try{set(v)}catch(e){}}}
+new MutationObserver(chk).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["data-theme"]});document.addEventListener("DOMContentLoaded",chk);window.addEventListener("load",function(){last=null;chk()});})();
+</script>
+<script src="frac.js"></script>
+</body>
+</html>
