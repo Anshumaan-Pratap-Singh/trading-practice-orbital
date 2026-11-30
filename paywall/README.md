@@ -1,4 +1,4 @@
-# Orbital membership hosting (staging)
+# OrbiTrading membership hosting (staging)
 This is a separate Node server, not a GitHub Pages deployment. The existing app assets remain unchanged, and this branch does not alter the live Pages or Android workflows.
 
 ## Run
@@ -21,3 +21,6 @@ Configure Application Default Credentials for Firebase project trading-practice-
 
 ## Routes
 Public: /, /login, /pricing, /billing. Protected: /app/dashboard, /app/trading, /app/coding, /app/lessons, /app/trainers, /app/games, /app/firms, /app/glossary. Protected assets use /app/... and require a verified Firebase session plus active matching Stripe subscription (or explicit admin UID). Existing app hash subroutes are kept to preserve its internal navigation and state.
+
+## Sandbox product
+OrbiTrading Premium: GBP 9.99/month, Stripe sandbox price `price_1UhNQW37vDDIhHvRJbLQcCpf`. Use the sandbox account's secret in the host's encrypted environment; never commit it. The billing portal is configured with end-of-period cancellation. Live pricing is not activated.
