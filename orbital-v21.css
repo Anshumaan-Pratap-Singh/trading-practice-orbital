@@ -1644,9 +1644,10 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  }
 }
 
-/* 21.15 — custom faceted navigation artwork, preserving the orbital shell. */
+/* 21.16 — sculpted, filled icons shared by sidebar and library hubs. */
 @media(min-width:1000px){
- #root .app>.top .tabs .tab svg[data-orb-art="faceted-32-v3"]{
+ #root .app>.top .tabs .tab svg[data-orb-art="sculpted-32-v4"]{
    padding:13%;
  }
 }
+#root .app .orb-lesson-hub-text>.orb-refined-hub-icon[data-orb-art="sculpted-32-v4"]{width:clamp(42px,4.6vw,66px);height:auto}

@@ -2,45 +2,35 @@
 (function(){
 'use strict';
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const icons={"Dashboard":["M3.5 10.2 12 3l8.5 7.2V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z","M7 16.5a5 5 0 0 1 10 0M12 16.5l2.8-3.2M9 20v-1m6 1v-1"],"Trading Questions":["M3 3.5v17h18M5.5 15l4-4.5 4 2.5 6-7M16 6h3.5v3.5","M7 20.5v-3m5 3v-5m5 5v-7"],"Coding Bank":["M3 5.5h18v13H3zM3 8.5h18M6 7h.1M8 7h.1","m8.5 11-3 3 3 3m7-6 3 3-3 3m-2-6.5-3 7"],"Lessons":["M3 6.5 12 3l9 3.5-9 3.5zM6 8v6c2.6 2.8 9.4 2.8 12 0V8M21 7v7","M4 18.5 12 22l8-3.5M4 16l8 3.5 8-3.5"],"Trainers":["M12 3a9 9 0 1 0 9 9h-3a6 6 0 1 1-6-6z","M12 12l7-7m-4 0h4v4M9.5 12a2.5 2.5 0 1 0 2.5-2.5"],"Market Games":["M7 7.5h10c2.2 0 3.6 2 4.1 4.2l1 4.4c.6 2.6-1.7 4-3.5 2.3L15 15H9l-3.6 3.4C3.6 20.1 1.3 18.7 1.9 16.1l1-4.4C3.4 9.5 4.8 7.5 7 7.5z","M7 10v4m-2-2h4M16 10.5h.1m2.5 2.5h.1M10 4.5h4M12 4.5v3"],"Firms":["M2.5 21h19M4 21V11h5v10M9 21V3h8v18M17 21v-9h3v9","M12 6h2m-2 4h2m-2 4h2m-2 4h2M6.5 14h.1m0 3h.1"],"Glossary":["M12 5.5C9 3 5 3 2.5 4.5v15c3-1.5 6.5-1 9.5 1.5 3-2.5 6.5-3 9.5-1.5v-15C19 3 15 3 12 5.5zM12 5.5V21","M5 8l4 1.2M5 12l4 1.2M15 9.2l4-1.2m-4 5.2 4-1.2"]};
- function paintIcon(svg,label){
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');
-  svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.45');
-  svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-  svg.setAttribute('aria-hidden','true');svg.setAttribute('data-orb-icon',label);
-  const paths=icons[label].map(d=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);return p});
-  svg.replaceChildren(...paths);
- }
- const navArt={"Dashboard":[["M3.5 5.5a2 2 0 0 1 2-2H15v14H3.5z","shade"],["M18.5 3.5h8a2 2 0 0 1 2 2V12h-10zM3.5 21H15v7.5H5.5a2 2 0 0 1-2-2z","line"],["M18.5 15.5h10v11a2 2 0 0 1-2 2h-8z","shade"],["m6.5 13 2.5-3 2 1 2-4M21 24.5v-3m2.5 3v-6m2.5 6v-8","fine"],["M21 6.5h5v2.5h-5zM6.5 23.5h5v2.5h-5z","solid"]],"Trading Questions":[["M5 4h22v24H5z","shade"],["M16 4v24M8 9h5m6 0h5M8 15h4m8 0h4M8 21h3m10 0h3","fine"],["M8 6h5v1.5H8zm11 0h5v1.5h-5z","solid"],["M8 11h5v2H8zm11 0h4v2h-4zM8 17h3v2H8zm11 0h5v2h-5zM8 23h2v2H8zm11 0h5v2h-5z","shade"],["M12.5 26l3.5-3 3.5 3","line"]],"Coding Bank":[["M10 4 28 9v15l-18 4-6-5V8z","shade"],["M10 4v24M4 8l6 4 18-3M4 23l6-4","fine"],["m17 13-4 4 4 4m5-9 4 4-4 4","line"],["m20 12-2 10","fine"],["M6 12.5h2v2H6zM6 17h2v2H6z","solid"]],"Lessons":[["M3 8c4.5-2.7 8.5-2.7 13 .5 4.5-3.2 8.5-3.2 13-.5v17c-4.5-2.7-8.5-2.7-13 .5-4.5-3.2-8.5-3.2-13-.5z","shade"],["M16 8.5v17M6 12c2.8-1 5-.5 7 1m-7 3c2.8-1 5-.5 7 1m-7 3c2.8-1 5-.5 7 1M19 16c2-1.5 4.2-2 7-1m-7 5c2-1.5 4.2-2 7-1","fine"],["M21 6.7v7.8l2.5-1.5 2.5 1.5V6.8","solid"],["M5 27.5c4-1.2 7.7-.7 11 1.5 3.3-2.2 7-2.7 11-1.5","line"]],"Trainers":[["M16 3.5 26.8 9.7v12.6L16 28.5 5.2 22.3V9.7z","shade"],["M16 8v3m0 10v3M8.9 12l2.6 1.5m9 5 2.6 1.5m0-8-2.6 1.5m-9 5L8.9 20","fine"],["m17.5 7.5-8 10h6l-1 7 8-11h-6z","solid"],["M5.2 9.7 3 8.5m24 1.2 2-1.2M16 28.5v2","line"]],"Market Games":[["m16 3.5 12 6.8v13.4L16 30.5 4 23.7V10.3z","shade"],["m4 10.3 12 6.8 12-6.8M16 17.1v13.4","line"],["M12.8 10.3a1.5 1 0 1 0 3 0 1.5 1 0 1 0-3 0m5.1-2.3a1.5 1 0 1 0 3 0 1.5 1 0 1 0-3 0M8 16.2a1.15 1.5 0 1 0 2.3 0 1.15 1.5 0 1 0-2.3 0m3.5 6a1.15 1.5 0 1 0 2.3 0 1.15 1.5 0 1 0-2.3 0m8.2 1a1.15 1.5 0 1 0 2.3 0 1.15 1.5 0 1 0-2.3 0m3.7-6.2a1.15 1.5 0 1 0 2.3 0 1.15 1.5 0 1 0-2.3 0","solid"],["M7 24.8 16 30l9-5.2","fine"]],"Firms":[["M3 10 16 3l13 7v3H3z","shade"],["M5 14h22M5 25h22v3H5z","line"],["M7 15h3v9H7zm7.5 0h3v9h-3zm7.5 0h3v9h-3z","shade"],["M14 8h4v2h-4zM3 29h26","solid"],["M8.5 17v5m7.5-5v5m7.5-5v5","fine"]],"Glossary":[["M5 4h17v21H5z","shade"],["M8 7h11M8 11h9M8 15h6M8 19h5","fine"],["M22 6h4v3h-4zm0 5h4v3h-4z","solid"],["M21 17a6 6 0 1 0 0 12 6 6 0 1 0 0-12z","line"],["m25.3 27.3 4.2 3.2M19 23h4m-2-2v4","line"]]};
- function paintNavIcon(svg,label){
+const navArt={"Dashboard":[["M16 3A13 13 0 1 0 29 16H25A9 9 0 1 1 16 7Z",1],["M19 3.4A13 13 0 0 1 28.6 13H24.4A9 9 0 0 0 19 7.6Z",0.55],["M16 10a6 6 0 1 0 6 6h-6z",1]],"Trading Questions":[["M3 24C3 22.5 4 21.4 5.4 21.4 8.4 21.4 9.8 14 13.2 14 15.6 14 17 17.2 19.2 17.2 22.4 17.2 24.2 8.2 27.5 8.2 28.4 8.2 29 9 29 10V24C29 26.8 27.2 28 24.5 28H7.5C4.8 28 3 26.8 3 24Z",0.35],["M3.5 19.5C7.7 19.5 9.5 10.5 13.5 10.5 16.5 10.5 17.2 14.5 19.5 14.5 22.1 14.5 24 5.5 28.5 5.5V8.5C25.8 8.5 24.1 17.5 19.5 17.5 16 17.5 15.2 13.5 13.5 13.5 11.2 13.5 9 22.5 3.5 22.5A1.5 1.5 0 0 1 3.5 19.5Z",1],["M24.5 4.7H28.5A1.5 1.5 0 0 1 30 6.2V10.2A1.5 1.5 0 0 1 27 10.2V7.7H24.5A1.5 1.5 0 0 1 24.5 4.7Z",1]],"Coding Bank":[["M10.3 4.8C9.1 3.9 7.5 4.1 6.6 5.3L1.9 13.1C.8 14.8.8 17.2 1.9 18.9L6.6 26.7C7.5 27.9 9.1 28.1 10.3 27.2 11.5 26.3 11.7 24.7 10.8 23.5L6.1 16 10.8 8.5C11.7 7.3 11.5 5.7 10.3 4.8Z",1],["M21.7 4.8C22.9 3.9 24.5 4.1 25.4 5.3L30.1 13.1C31.2 14.8 31.2 17.2 30.1 18.9L25.4 26.7C24.5 27.9 22.9 28.1 21.7 27.2 20.5 26.3 20.3 24.7 21.2 23.5L25.9 16 21.2 8.5C20.3 7.3 20.5 5.7 21.7 4.8Z",0.68],["M18.5 6.6C19.7 7 20.2 8.1 19.8 9.4L15 24.1C14.6 25.3 13.4 26 12.2 25.5 11 25.1 10.5 23.9 10.9 22.7L15.7 8C16.1 6.8 17.3 6.2 18.5 6.6Z",1]],"Lessons":[["M16 8C12.3 4.5 7 4 3.4 6.2 2.4 6.8 2 7.9 2 9V24C2 25.3 3.2 26 4.3 25.4 8.1 23.5 12.6 24.1 16 27.2Z",1],["M16 8C19.7 4.5 25 4 28.6 6.2 29.6 6.8 30 7.9 30 9V24C30 25.3 28.8 26 27.7 25.4 23.9 23.5 19.4 24.1 16 27.2Z",0.64],["M16 8C15.4 7.5 14.8 7.1 14.1 6.8V25.7L16 27.2 17.9 25.7V6.8C17.2 7.1 16.6 7.5 16 8Z",0.48]],"Trainers":[["M16 3A13 13 0 1 0 29 16 13 13 0 0 0 16 3ZM16 7A9 9 0 1 1 7 16 9 9 0 0 1 16 7Z",0.55],["M17.8 5.8C18.2 5.2 19.3 5.6 19.1 6.4L17.7 13.3H24C24.8 13.3 25.2 14.2 24.7 14.8L14.2 26.2C13.7 26.8 12.7 26.3 12.9 25.5L14.3 18.7H8C7.2 18.7 6.8 17.8 7.3 17.2Z",1]],"Market Games":[["M8 7.8C4.6 7.8 3.1 10.6 2.4 14L1.3 20C.6 24.1 4.7 26.3 7.5 23.5L11.3 19.8H20.7L24.5 23.5C27.3 26.3 31.4 24.1 30.7 20L29.6 14C28.9 10.6 27.4 7.8 24 7.8ZM9 10.9C9.8 10.9 10.5 11.6 10.5 12.4V13.9H12A1.5 1.5 0 0 1 12 16.9H10.5V18.4A1.5 1.5 0 0 1 7.5 18.4V16.9H6A1.5 1.5 0 0 1 6 13.9H7.5V12.4C7.5 11.6 8.2 10.9 9 10.9ZM22 10.9A2 2 0 1 1 22 14.9 2 2 0 1 1 22 10.9ZM26 14.6A2 2 0 1 1 26 18.6 2 2 0 1 1 26 14.6Z",1],["M13.2 4.4H18.8A1.5 1.5 0 0 1 18.8 7.4H13.2A1.5 1.5 0 0 1 13.2 4.4Z",0.6]],"Firms":[["M3 26V15.5C3 13 5 11 7.5 11H10V28H5A2 2 0 0 1 3 26Z",0.58],["M12 28V7.5C12 5 14 3 16.5 3H19.5C22 3 24 5 24 7.5V28Z M15 8V12H18V8Z M15 15V19H18V15Z M19 8V12H21V8Z M19 15V19H21V15Z",1],["M26 14H27C29 14 30 16 30 18V26A2 2 0 0 1 28 28H26Z",0.55]],"Glossary":[["M5 3H22C24.8 3 27 5.2 27 8V24C27 26.8 24.8 29 22 29H5C2.8 29 2 27 2 25V7C2 5 3 3 5 3ZM7 5H5V27H7ZM12 9H22A1.5 1.5 0 0 1 22 12H12A1.5 1.5 0 0 1 12 9ZM12 15H22A1.5 1.5 0 0 1 22 18H12A1.5 1.5 0 0 1 12 15ZM12 21H19A1.5 1.5 0 0 1 19 24H12A1.5 1.5 0 0 1 12 21Z",1],["M28 9H29A2 2 0 0 1 29 13H28ZM28 17H29A2 2 0 0 1 29 21H28Z",0.55]]};
+ function paintSharedIcon(svg,label){
   svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('fill','none');
-  svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');
-  svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
-  svg.setAttribute('aria-hidden','true');svg.setAttribute('data-orb-icon',label);
-  svg.setAttribute('data-orb-art','faceted-32-v3');
-  svg.replaceChildren(...navArt[label].map(([d,kind])=>{
+  svg.setAttribute('stroke','none');svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('data-orb-icon',label);svg.setAttribute('data-orb-art','sculpted-32-v4');
+  svg.replaceChildren(...navArt[label].map(([d,opacity])=>{
    const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);
-   if(kind==='shade'){p.setAttribute('fill','currentColor');p.setAttribute('fill-opacity','.24')}
-   if(kind==='solid'){p.setAttribute('fill','currentColor');p.setAttribute('stroke','none')}
-   if(kind==='fine'){p.setAttribute('stroke-width','1.15');p.setAttribute('opacity','.88')}
-   return p;
+   p.setAttribute('fill','currentColor');p.setAttribute('fill-rule','evenodd');
+   p.setAttribute('fill-opacity',String(opacity));p.setAttribute('stroke','none');return p;
   }));
+ }
+ function iconCurrent(svg,label){
+  return svg?.getAttribute('data-orb-art')==='sculpted-32-v4'&&svg.getAttribute('data-orb-icon')===label&&svg.querySelectorAll('path').length===navArt[label].length&&[...svg.querySelectorAll('path')].every((p,i)=>p.getAttribute('d')===navArt[label][i][0]);
  }
  function nav(){document.querySelectorAll('.top .tabs .tab').forEach(b=>{
   const label=b.textContent.trim();if(!navArt[label])return;
   if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label);if(b.title!==label)b.title=label;
-  let svg=b.querySelector('svg');if(svg?.getAttribute('data-orb-art')==='faceted-32-v3'&&svg.getAttribute('data-orb-icon')===label&&svg.querySelectorAll('path').length===navArt[label].length)return;
+  let svg=b.querySelector('svg');if(iconCurrent(svg,label))return;
   if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');b.prepend(svg)}
-  paintNavIcon(svg,label);
+  paintSharedIcon(svg,label);
  });}
  function hubIcons(){document.querySelectorAll('.orb-lesson-hub-text').forEach(hub=>{
-  const label=hub.querySelector('h1')?.textContent.trim();if(!icons[label])return;
+  const label=hub.querySelector('h1')?.textContent.trim();if(!navArt[label])return;
   let svg=hub.querySelector(':scope > .orb-refined-hub-icon');
-  if(svg?.getAttribute('data-orb-icon')===label)return;
+  if(iconCurrent(svg,label))return;
   if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('orb-refined-hub-icon');hub.prepend(svg)}
-  paintIcon(svg,label);
+  paintSharedIcon(svg,label);
  });}
-function glossary(){const g=document.querySelector('.tip-gloss');if(!g)return;
+ function glossary(){const g=document.querySelector('.tip-gloss');if(!g)return;
  g.querySelectorAll('dt').forEach((dt,i)=>{if(dt.hasAttribute('data-orb-term'))return;
  dt.setAttribute('data-orb-term','');dt.tabIndex=0;dt.setAttribute('role','button');dt.setAttribute('aria-expanded','false');
  const dd=dt.nextElementSibling;if(dd){dd.id='orb-term-'+i;dt.setAttribute('aria-controls',dd.id)}
