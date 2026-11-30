@@ -155,7 +155,8 @@ function animateNavigation(tabs){
  if(!state||!active)return;
  const halo=state.halo;
  if(!halo.isConnected)tabs.appendChild(halo);
- const x=active.offsetLeft/tabs.clientWidth*100,y=active.offsetTop/tabs.clientHeight*100;
+ const tr=tabs.getBoundingClientRect(),ar=active.getBoundingClientRect();
+ const x=innerWidth<1000?(ar.left+ar.width/2-tr.left)/tr.width*100:active.offsetLeft/tabs.clientWidth*100,y=innerWidth<1000?(ar.top+ar.height/2-tr.top)/tr.height*100:active.offsetTop/tabs.clientHeight*100;
  if(!Number.isFinite(x)||!Number.isFinite(y))return;
  if(state.active===active&&state.x===x&&state.y===y)return;
  const prev=state.active;
@@ -168,12 +169,16 @@ function animateNavigation(tabs){
  }
  state.active=active;state.x=x;state.y=y;
  halo.style.left=x+'%';halo.style.top=y+'%';halo.style.opacity='0';
- if(!prev||prev===active||reduced()||innerWidth<1000||!halo.animate||!Number.isFinite(startY))return;
+ if(!prev||prev===active||reduced()||!halo.animate||!Number.isFinite(startY))return;
  const ellipseX=v=>(392-328*Math.sqrt(Math.max(0,1-((v*6.8-340)/340)**2)))/4;
+ const mobile=innerWidth<1000,railH=parseFloat(getComputedStyle(tabs).getPropertyValue('--orb-arc-height'))||98;
+ const curveY=v=>(25+160*(v/100)*(1-v/100))/98*railH/tabs.clientHeight*100;
  const frames=Array.from({length:25},(_,i)=>{
-   const q=i/24,yy=startY+(y-startY)*q;
+   const q=i/24,xx=startX+(x-startX)*q,yy=startY+(y-startY)*q;
+   const opacity=i===24?0:i===0?.45:Math.min(1,(1-q)*5);
+   if(mobile){const correction=(startY-curveY(startX))*(1-q)+(y-curveY(x))*q;return {left:xx+'%',top:(curveY(xx)+correction)+'%',opacity};}
    const correction=(startX-ellipseX(startY))*(1-q)+(x-ellipseX(y))*q;
-   return {left:(ellipseX(yy)+correction)+'%',top:yy+'%',opacity:i===24?0:i===0?.45:Math.min(1,(1-q)*5)};
+   return {left:(ellipseX(yy)+correction)+'%',top:yy+'%',opacity};
  });
  const animation=halo.animate(frames,{duration:Math.min(620,320+Math.abs(y-startY)*4),easing:'cubic-bezier(.25,.75,.25,1)'});
  state.animation=animation;
@@ -258,15 +263,24 @@ function drawLibraryOrbit(){
  let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(ns,'defs');svg.prepend(defs)}
  let gradient=defs.querySelector('linearGradient');
  if(!gradient){gradient=document.createElementNS(ns,'linearGradient');gradient.id='orb-practice-line';defs.append(gradient);for(const [offset,opacity] of [['0%',.33],['55%',.8],['100%',.5]]){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color','currentColor');stop.setAttribute('stop-opacity',opacity);gradient.append(stop)}}
- gradient.setAttribute('gradientUnits','userSpaceOnUse');gradient.setAttribute('x1',cx+r*.48);gradient.setAttribute('x2',rows[0].getBoundingClientRect().left-box.left+2);gradient.setAttribute('y1',0);gradient.setAttribute('y2',0);
+ const first=rows[0].getBoundingClientRect(),stacked=first.top>=h.bottom-4;
+ gradient.setAttribute('gradientUnits','userSpaceOnUse');
+ gradient.setAttribute('x1',stacked?cx-r*.6:cx+r*.48);gradient.setAttribute('x2',first.left-box.left+2);
+ gradient.setAttribute('y1',stacked?cy:0);gradient.setAttribute('y2',stacked?first.top-box.top+first.height/2:0);
  const paths=[...svg.querySelectorAll('path')];
  rows.forEach((row,i)=>{
    const b=row.getBoundingClientRect(),ex=b.left-box.left+3,ey=b.top+b.height/2-box.top;
-   const angle=rows.length===1?0:(i/(rows.length-1)*2-1)*Math.PI*.34;
-   const sx=cx+r*Math.cos(angle),sy=cy+r*Math.sin(angle);
-   const dx=Math.max(12,ex-sx);
    const path=paths[i];if(!path)return;
-   path.setAttribute('d','M '+sx+' '+sy+' C '+(sx+dx*.48)+' '+sy+' '+(ex-dx*.42)+' '+ey+' '+ex+' '+ey);
+   if(stacked){
+     const t=rows.length===1?.5:i/(rows.length-1),a=Math.PI*(.59+.29*t);
+     const sx=cx+r*Math.cos(a),sy=cy+r*Math.sin(a);
+     const lane=Math.max(2,ex-9-18*t),bend=Math.min(32,Math.max(8,(ey-sy)*.24));
+     path.setAttribute('d','M '+sx+' '+sy+' C '+sx+' '+(sy+18)+' '+lane+' '+(sy+9)+' '+lane+' '+(sy+bend)+' L '+lane+' '+(ey-12)+' Q '+lane+' '+ey+' '+ex+' '+ey);
+   }else{
+     const angle=rows.length===1?0:(i/(rows.length-1)*2-1)*Math.PI*.34;
+     const sx=cx+r*Math.cos(angle),sy=cy+r*Math.sin(angle),dx=Math.max(12,ex-sx);
+     path.setAttribute('d','M '+sx+' '+sy+' C '+(sx+dx*.48)+' '+sy+' '+(ex-dx*.42)+' '+ey+' '+ex+' '+ey);
+   }
    path.setAttribute('stroke','url(#'+gradient.id+')');path.setAttribute('stroke-width','1.2');
  });
 }
@@ -282,21 +296,12 @@ function observeLibraryOrbit(){
 }
 window.addEventListener('resize',queueLibraryOrbit);
 
-/* Phone dock: retain the eight real tab buttons; expose the secondary four in a sheet. */
+/* Keep the original eight tabs on the horizontal orbital rail. */
 const mobileNames=['Home','Trading','Coding','Lessons','Trainers','Games','Firms','Glossary'];
 function mobileDock(){
  const tabs=document.querySelector('#root .app>.top .tabs');if(!tabs)return;
  [...tabs.querySelectorAll('.tab')].forEach((b,i)=>{if(b.dataset.mobileLabel!==mobileNames[i])b.dataset.mobileLabel=mobileNames[i]});
- let more=tabs.querySelector('.orb-mobile-more');
- if(!more){
-  more=document.createElement('button');more.type='button';more.className='orb-mobile-more';more.textContent='More';more.setAttribute('aria-label','More sections');more.setAttribute('aria-expanded','false');tabs.appendChild(more);
-  more.addEventListener('click',()=>{const open=tabs.classList.toggle('orb-more-open');more.setAttribute('aria-expanded',String(open));});
- }
 }
-function closeMobileDock(tabs){if(!tabs)return;tabs.classList.remove('orb-more-open');tabs.querySelector('.orb-mobile-more')?.setAttribute('aria-expanded','false')}
-document.addEventListener('click',e=>{const tabs=document.querySelector('#root .app>.top .tabs');if(tabs&&(!tabs.contains(e.target)||e.target.closest('.tab')))closeMobileDock(tabs);},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const tabs=document.querySelector('#root .app>.top .tabs');if(tabs?.classList.contains('orb-more-open')){closeMobileDock(tabs);tabs.querySelector('.orb-mobile-more')?.focus()}}});
-window.addEventListener('resize',()=>{if(innerWidth>=700)closeMobileDock(document.querySelector('#root .app>.top .tabs'))});
 let pending=false;function refresh(){pending=false;nav();mobileDock();hubIcons();hookOrbitalMotion();headerControls();glossary();question();dashboard();scrollShell();observeRightStack();prepareDashboard();libraryInset();observeLibraryOrbit()}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh)}}
 new MutationObserver(schedule).observe(document.getElementById('root'),{childList:true,subtree:true});schedule();
