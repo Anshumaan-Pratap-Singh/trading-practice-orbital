@@ -1644,9 +1644,9 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  }
 }
 
-/* 21.14 — larger, multi-weight engraved navigation artwork only. */
+/* 21.15 — custom faceted navigation artwork, preserving the orbital shell. */
 @media(min-width:1000px){
- #root .app>.top .tabs .tab svg[data-orb-art="engraved-32-v2"]{
+ #root .app>.top .tabs .tab svg[data-orb-art="faceted-32-v3"]{
    padding:13%;
  }
 }

@@ -114,7 +114,7 @@ const { chromium } = require('playwright');
       await page.screenshot({path:'smoke-'+width+'-lessons-overview-light.png'});
 
       // Refined shared orbital artwork: all navigator and hub glyphs are custom.
-      const iconCheck=await page.evaluate(()=>({nav:[...document.querySelectorAll('.top .tabs .tab svg')].filter(s=>s.getAttribute('data-orb-art')==='engraved-32-v2'&&s.getAttribute('viewBox')==='0 0 32 32'&&s.querySelectorAll('path').length>=3&&!!s.querySelector('path[fill="currentColor"]')).length,hub:!!document.querySelector('.orb-lesson-hub-text>.orb-refined-hub-icon'),dots:[...document.querySelectorAll('.orb-lesson-topic>.orb-topic-dot')].every(d=>getComputedStyle(d).display==='none'),guide:getComputedStyle(document.querySelector('.top .tabs'),'::after').backgroundImage}));
+      const iconCheck=await page.evaluate(()=>({nav:[...document.querySelectorAll('.top .tabs .tab svg')].filter(s=>s.getAttribute('data-orb-art')==='faceted-32-v3'&&s.getAttribute('viewBox')==='0 0 32 32'&&s.querySelectorAll('path').length>=3&&!!s.querySelector('path[fill="currentColor"]')).length,hub:!!document.querySelector('.orb-lesson-hub-text>.orb-refined-hub-icon'),dots:[...document.querySelectorAll('.orb-lesson-topic>.orb-topic-dot')].every(d=>getComputedStyle(d).display==='none'),guide:getComputedStyle(document.querySelector('.top .tabs'),'::after').backgroundImage}));
       if(iconCheck.nav!==8||!iconCheck.hub||!iconCheck.dots||iconCheck.guide.includes('%3Ccircle'))throw Error('Refined orbital artwork missing '+JSON.stringify(iconCheck));
       const checkLinks=async count=>{
         await page.waitForTimeout(350);
