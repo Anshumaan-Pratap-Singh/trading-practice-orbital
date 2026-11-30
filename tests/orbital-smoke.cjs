@@ -199,6 +199,8 @@ const { chromium } = require('playwright');
         return {count:cards.length,names:cards.every(c=>c.querySelector('.tbody h3')?.textContent.trim()),logos:cards.every(c=>c.querySelector('.lgx i')),radius:getComputedStyle(header).borderRadius,outer:document.documentElement.scrollHeight,viewport:innerHeight,scroll:getComputedStyle(view).overflowY,gridScroll:getComputedStyle(grid).overflowY,distance,drift,fixedDrift};
       });
       if(firmsFit.count<50||!firmsFit.names||!firmsFit.logos||firmsFit.radius!=='20px'||firmsFit.outer>height+2||firmsFit.scroll!=='auto'||firmsFit.gridScroll!=='visible'||firmsFit.distance<200||firmsFit.drift>2||firmsFit.fixedDrift>1)throw Error('Firms shared scroll failed '+JSON.stringify(firmsFit));
+      const wave=await page.locator('.rd-view>.rd-cards .rd-card').first().evaluate(card=>({background:getComputedStyle(card).backgroundImage,art:getComputedStyle(card.querySelector('.rd-art')).backgroundImage,contour:getComputedStyle(card.querySelector('.rd-art'),'::before').backgroundImage,animations:[...card.querySelectorAll('.lgx i')].some(el=>getComputedStyle(el).animationName!=='none')}));
+      if(!wave.background.includes('gradient')||!wave.art.includes('gradient')||!wave.contour.includes('repeating-radial-gradient')||!wave.animations)throw Error('Firm background or original animation missing '+JSON.stringify(wave));
       await page.screenshot({path:'smoke-'+width+'-firms-redesign.png'});
       await page.locator('.rd-view>.rd-cards .rd-card .start').first().click();
       await page.locator('.rd-view .tm-titlebar .tm-gname').waitFor();

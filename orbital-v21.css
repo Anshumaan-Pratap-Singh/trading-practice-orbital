@@ -1421,3 +1421,54 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app>.view.rd-view>.rd-head>div:first-child{flex-basis:100%}
  #root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-pop{min-width:145px;max-width:78vw}
 }
+
+
+/* 21.6 — Design 3: individually tinted, layered firm card backgrounds.
+   All existing lgx logo elements, keyframes, names and controls are untouched. */
+#root .app>.view.rd-view:has(>.rd-head) .rd-card{
+ --firm-glow:var(--tc,var(--orb-purple));
+ --firm-base:var(--surface);
+ --firm-ink:var(--firm-glow);
+ position:relative;isolation:isolate;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--firm-glow) 8%,var(--firm-base)),var(--firm-base) 68%);
+ border-color:color-mix(in srgb,var(--firm-glow) 23%,var(--line));
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:has(.lgx-optiver){--firm-glow:#f58a52}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:has(.lgx-imc,.lgx-citsec,.lgx-tower){--firm-glow:#58a7ef}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:has(.lgx-janestreet,.lgx-akuna){--firm-glow:#a28cf3}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:has(.lgx-drw){--firm-glow:#52c9b2}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:has(.lgx-flow){--firm-glow:#ec7496}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art{
+ position:relative;isolation:isolate;
+ background:radial-gradient(ellipse at 100% 85%,color-mix(in srgb,var(--firm-glow) 22%,transparent),transparent 65%),
+ linear-gradient(125deg,color-mix(in srgb,var(--firm-glow) 8%,var(--firm-base)),var(--firm-base) 55%,color-mix(in srgb,var(--firm-glow) 12%,var(--firm-base)));
+ border-bottom:1px solid color-mix(in srgb,var(--firm-glow) 12%,var(--line));
+}
+/* Subtle contour waves on the right of the original animated logo layer. */
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.65;
+ background:repeating-radial-gradient(ellipse at 88% 125%,transparent 0 7px,color-mix(in srgb,var(--firm-ink) 33%,transparent) 8px 9px,transparent 10px 13px);
+ transform:skewY(-13deg) scale(1.14);
+ mask-image:linear-gradient(105deg,transparent 22%,#000 87%);
+ -webkit-mask-image:linear-gradient(105deg,transparent 22%,#000 87%);
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art::after{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(90deg,var(--firm-base) 0%,transparent 48%),linear-gradient(0deg,var(--firm-base),transparent 20%);
+ opacity:.28;
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .lgx{z-index:1}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cstar{z-index:3}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .tbody{background:transparent}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card:hover{border-color:var(--firm-glow);box-shadow:0 0 18px color-mix(in srgb,var(--firm-glow) 13%,transparent)}
+:root[data-theme=dark] #root .app>.view.rd-view:has(>.rd-head) .rd-card{
+ --firm-base:#141624;
+ --firm-ink:var(--firm-glow);
+ background:linear-gradient(145deg,color-mix(in srgb,var(--firm-glow) 12%,#141624),#111321 67%);
+ border-color:color-mix(in srgb,var(--firm-glow) 28%,#414353);
+}
+:root[data-theme=dark] #root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art{
+ background:radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--firm-glow) 24%,transparent),transparent 63%),
+ linear-gradient(125deg,#19192b,#121525 60%,color-mix(in srgb,var(--firm-glow) 16%,#141624));
+}
+:root[data-theme=dark] #root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art::before{opacity:.8}
