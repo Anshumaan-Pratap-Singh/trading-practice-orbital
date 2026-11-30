@@ -1,0 +1,32 @@
+name: Import verified site2 file tree
+on:
+  push:
+    branches: [prepare-file-swap-20261130]
+    paths: ['site2-swap-pack.b64']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Import source pack and stage exact content
+        shell: bash
+        run: |
+          set -euo pipefail
+          parent=33f365607debe2505d50dde4f1013a2f40ec0863
+          expected=35a206c66eda611ba74dfacf982251fb5344c893
+          base64 -d site2-swap-pack.b64 | git index-pack --stdin
+          test "$(git cat-file -t "$expected")" = tree
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/swap.index"
+          git read-tree "$expected"
+          git rm -rf --cached --ignore-unmatch .github
+          git ls-tree -r "$parent" .github | git update-index --index-info
+          staged=$(git write-tree)
+          new=$(printf '%s\n' 'Stage site2 files, retain original workflows temporarily' | git commit-tree "$staged" -p "$parent")
+          git push origin "$new:refs/heads/swap-ready-20261130"
+          echo "Prepared commit $new"
