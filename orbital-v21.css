@@ -1643,3 +1643,10 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
    border-radius:0 999px 999px 0;
  }
 }
+
+/* 21.14 — larger, multi-weight engraved navigation artwork only. */
+@media(min-width:1000px){
+ #root .app>.top .tabs .tab svg[data-orb-art="engraved-32-v2"]{
+   padding:13%;
+ }
+}
