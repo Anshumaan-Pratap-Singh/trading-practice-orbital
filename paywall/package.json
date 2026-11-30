@@ -1,0 +1,17 @@
+{
+  "name": "orbital-paywall",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check route-bridge.js && node --check public/public.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.0",
+    "stripe": "^18.0.0"
+  }
+}
