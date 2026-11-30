@@ -19,42 +19,33 @@
   const G = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
   const MS = '<span class="au-ms" aria-hidden="true"><i style="background:#f25022"></i><i style="background:#7fba00"></i><i style="background:#00a4ef"></i><i style="background:#ffb900"></i></span>';
 
-  /* ---------- backdrop C, in the KaTeX fonts ---------- */
-  const bb = c => '<b class="bb">' + c + '</b>';           /* blackboard bold E and P */
-  const F = [bb("E") + "[P&amp;L]", bb("E") + "[X]", bb("P") + "(A | B)", "σ√<i>T</i>", "bid / ask", "Δ = ∂<i>V</i>/∂<i>S</i>", "Γ", "θ", "ν", "Var(<i>X</i>)",
-    "<i>N</i>(<i>d</i><sub>1</sub>)", "<i>e</i><sup>−<i>rT</i></sup>", "<i>f</i>* = <i>p</i> − <i>q</i>/<i>b</i>", "edge × size", "fair = 10.5", "σ<sup>2</sup>", "ρ",
-    "<i>C</i> − <i>P</i> = <i>S</i> − <i>Ke</i><sup>−<i>rT</i></sup>", "log(<i>S</i>/<i>K</i>)", "β", "√252", "<i>p</i>(1 − <i>p</i>)", "(<i>n</i> choose <i>k</i>)",
-    bb("E") + "[<i>X</i><sup>2</sup>] − " + bb("E") + "[<i>X</i>]<sup>2</sup>", bb("P") + "(win) = 5/36", "1/6", "EV &gt; 0", "spread", "<i>d</i><sub>1</sub>", "μ ± 2σ"];
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
-  function backdrop() {
-    seed = 7;
-    let s = "";
-    for (let i = 0; i < 85; i++) s += `<span class="tx" style="left:${(rnd() * 104 - 4).toFixed(1)}%;top:${(rnd() * 100 - 2).toFixed(1)}%;font-size:${pick([14, 18, 22, 28, 36, 44])}px;opacity:${pick([.08, .12, .16, .22])}">${pick(F)}</span>`;
-    const book = (x, y, o) => { let b = `<div class="ob" style="left:${x}%;top:${y}%;opacity:${o}">`; for (let i = 6; i > 0; i--) b += `<div class="a">${(100.5 + i * .5).toFixed(2)}&nbsp;&nbsp;${String(1 + Math.floor(rnd() * 39)).padStart(3, " ")}</div>`; b += '<hr>'; for (let i = 0; i < 6; i++) b += `<div class="b">${(100.5 - i * .5).toFixed(2)}&nbsp;&nbsp;${String(1 + Math.floor(rnd() * 39)).padStart(3, " ")}</div>`; return b + "</div>"; };
-    const tape = (x, y, o) => { let t = `<div class="ob" style="left:${x}%;top:${y}%;opacity:${o}">`; for (let i = 0; i < 8; i++) { const buy = rnd() < .5; t += `<div class="${buy ? "b" : "a"}">${buy ? "BUY&nbsp;" : "SELL"} ${String(1 + Math.floor(rnd() * 19)).padStart(2, " ")} @ ${(100 + rnd() * 4 - 2).toFixed(2)}</div>`; } return t + "</div>"; };
-    const candles = (x, y, w, h, n, o) => { let c = `<svg class="cd" style="left:${x}%;top:${y}%" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`, p = h / 2; const cw = w / n;
-      for (let i = 0; i < n; i++) { const a = p, z = Math.max(h * .15, Math.min(h * .85, p + (rnd() + rnd() + rnd() - 1.5) * h * .1)), hi = Math.min(a, z) - 2 - rnd() * h * .06, lo = Math.max(a, z) + 2 + rnd() * h * .06, col = z < a ? "#3ecf8e" : "#ff6b6b", cx = i * cw + cw / 2; p = z;
-        c += `<line x1="${cx}" x2="${cx}" y1="${hi}" y2="${lo}" stroke="${col}" stroke-width="1.5" opacity="${o}"/><rect x="${cx - cw * .3}" y="${Math.min(a, z)}" width="${cw * .6}" height="${Math.max(2, Math.abs(z - a))}" fill="${col}" opacity="${o}"/>`; }
-      return c + "</svg>"; };
-    s += book(3, 4, .13) + book(16, 47, .13) + tape(3, 52, .13) + book(88, 5, .13) + tape(75, 7, .13) + tape(74, 52, .13) + book(88, 56, .13) + candles(69, 31, 400, 150, 24, .1);
-    return s;
-  }
 
-  /* LaTeX look for the backdrop (27 Nov): single letters in KaTeX math italic, words (log, Var, bid), digits, brackets
-     and operators upright in KaTeX roman, as LaTeX sets them; x^{..} and x_{..} become raised and lowered text */
-  function texify(root) {
-    const walk = n => {
-      for (const c of [...n.childNodes]) {
-        if (c.nodeType === 1) { if (!c.classList.contains("bb") && c.tagName !== "I") walk(c); continue; }
-        if (c.nodeType !== 3 || !c.textContent) continue;
-        let t = c.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        t = t.replace(/\^\{([^}]*)\}/g, "\u0001sup\u0002$1\u0001/sup\u0002").replace(/_\{([^}]*)\}/g, "\u0001sub\u0002$1\u0001/sub\u0002");
-        t = t.replace(/[A-Za-z]{2,}|[A-Za-zα-ωϕϑϵ]/g, m => m.length > 1 ? m : "\u0001i\u0002" + m + "\u0001/i\u0002");
-        const s = document.createElement("span"); s.innerHTML = t.replace(/\u0001/g, "<").replace(/\u0002/g, ">");
-        c.replaceWith(...s.childNodes);
-      }
-    };
-    walk(root);
+  /* ---------- Quant Terminal: decorative, deterministic market illustration ---------- */
+  function backdrop() {
+    const prices=[373,357,365,333,344,304,313,286,306,268,280,242,257,217,231,194,207,165,176,143,155,119,128,92];
+    const candles=prices.map((close,i)=>{
+      const open=i?prices[i-1]:close+15,x=54+i*23,y=Math.min(open,close),height=Math.max(4,Math.abs(close-open));
+      const rising=close<open;
+      return '<g opacity="'+(rising?.95:.52)+'"><path d="M'+x+' '+(y-10-i%4*4)+'V'+(y+height+10+i%3*3)+'" stroke="var(--orb-purple)" stroke-width="1.3"/><rect x="'+(x-6)+'" y="'+y+'" width="12" height="'+height+'" rx="1.8" fill="var(--orb-purple)" fill-opacity="'+(rising?.68:.25)+'" stroke="var(--orb-purple)" stroke-width=".8"/></g>';
+    }).join('');
+    const volumes=prices.map((p,i)=>{const h=17+Math.abs(p-(prices[i-1]||p+8))*1.6+(i%4)*7;return '<rect x="'+(48+i*23)+'" y="'+(489-h)+'" width="12" height="'+h+'" rx="2" fill="var(--orb-purple)" opacity="'+(.12+(i%5)*.045)+'"/>';}).join('');
+    let mesh='';
+    for(let row=0;row<14;row++){
+      const y=565+row*12;
+      mesh+='<path d="M-60 '+(y+38)+'C130 '+(y-125)+' 268 '+(y+105)+' 412 '+(y-15)+'S610 '+(y-65)+' 850 '+(y+28)+'" fill="none" stroke="var(--orb-purple)" stroke-width=".9" opacity="'+(.10+(13-row)*.013)+'" stroke-dasharray="1.5 6" stroke-linecap="round"/>';
+    }
+    return '<svg class="au-terminal-art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+      '<defs><pattern id="au-grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="var(--orb-purple)" stroke-opacity=".11" stroke-width="1"/></pattern><clipPath id="au-terminal-clip"><path d="M0 0H790C755 313 720 606 570 900H0Z"/></clipPath><linearGradient id="au-terminal-wash" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--orb-purple)" stop-opacity=".08"/><stop offset="1" stop-color="var(--orb-purple)" stop-opacity=".02"/></linearGradient></defs>'+
+      '<g clip-path="url(#au-terminal-clip)"><path d="M0 0H800V900H0Z" fill="url(#au-terminal-wash)"/><path d="M0 65H800V505H0Z" fill="url(#au-grid)"/>'+
+      '<g transform="translate(18 87)">'+candles+'<path d="M40 399C130 391 165 342 229 337S344 276 397 253 496 190 585 144" fill="none" stroke="var(--orb-purple)" stroke-width="1.7" opacity=".72"/>'+volumes+'</g>'+
+      '<path d="M-30 645C155 460 279 722 445 574S665 554 825 620" fill="none" stroke="var(--orb-purple)" stroke-width="1.6" opacity=".64"/>'+mesh+
+      '<path d="M-80 773C180 699 320 851 610 716" fill="none" stroke="var(--orb-purple)" opacity=".14" stroke-width="45"/>'+
+      '</g><path class="au-terminal-rim-halo" d="M790 0C755 313 720 606 570 900" fill="none" stroke="var(--orb-purple)" stroke-width="12" opacity=".11"/><path class="au-terminal-rim" d="M790 0C755 313 720 606 570 900" fill="none" stroke="var(--orb-purple)" stroke-width="1.8" opacity=".9"/>'+
+      '</svg>';
+  }
+  function brand() {
+    const mark=H("span",{class:"au-brand-mark","aria-hidden":"true"},H("i"),H("i"),H("i"));
+    return H("div",{class:"au-top"},mark,H("div",{class:"au-brand-copy"},H("b",null,"Trading",H("br"),"Interview",H("br"),"Practice"),H("span",{class:"au-brand-sub"},"ORBITAL · 21")));
   }
 
   /* ---------- screens ---------- */
@@ -63,7 +54,7 @@
   function field(label, type, key, auto) {
     const inp = H("input", { type: type === "password" && show ? "text" : type, autocomplete: auto, autocapitalize: "none", spellcheck: "false", oninput: e => { form[key] = e.target.value; if (mode === "create" && key === "pw") rules(); } });
     inp.value = form[key];
-    return H("label", { class: "au-f" }, H("span", null, label), H("span", { class: "au-inp" }, inp,
+    return H("label", { class: "au-f" }, H("span", null, label), H("span", { class: "au-inp" }, html(key === "email" ? '<svg class="au-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>' : key === "pw" ? '<svg class="au-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>' : '<svg class="au-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>'), inp,
       type === "password" ? H("button", { type: "button", class: "au-eye", onclick: () => { show = !show; draw(); } }, show ? "Hide" : "Show") : null));
   }
   function rules() {
@@ -76,7 +67,7 @@
   async function run(f) { err = ""; info = ""; busy = true; draw(); try { await f(); } catch (e) { err = msg(e); } busy = false; draw(); }
   function sso(verb) {
     const g = H("button", { type: "button", class: "au-sso", onclick: () => run(() => C().google()) }); g.append(html(G), verb + " with Google"); if (busy) g.disabled = true;
-    const m = H("button", { type: "button", class: "au-sso", onclick: () => { info = "Microsoft sign-in is coming soon. Use Google or email for now."; err = ""; draw(); } }); m.append(html(MS), verb + " with Microsoft");
+    const m = H("button", { type: "button", class: "au-sso", onclick: () => { info = "Microsoft sign-in is coming soon. Use Google or email for now."; err = ""; draw(); } }); m.append(html(MS), verb + " with Microsoft", H("span", { class: "au-coming" }, "Coming soon"));
     return [g, m, H("div", { class: "au-or" }, "or with email")];
   }
   const note = () => [err ? H("div", { class: "au-err", role: "alert" }, err) : null, info ? H("div", { class: "au-note" }, info) : null];
@@ -110,10 +101,10 @@
       note(), cont, again, H("p", { class: "au-center" }, "Can't find it? Check spam, or ", H("button", { type: "button", onclick: () => C().signOut().then(() => go("create")) }, "use a different email"), "."));
   }
   function draw() {
-    if (!root) { root = H("div", { class: "au" }); root.append(H("div", { class: "au-bg", "aria-hidden": "true" })); root.firstChild.innerHTML = backdrop(); root.firstChild.querySelectorAll(".tx").forEach(texify); root.append(H("main", { class: "au-main" })); doc.body.append(root); }
+    if (!root) { root = H("div", { class: "au" }); root.append(H("div", { class: "au-bg", "aria-hidden": "true" })); root.firstChild.innerHTML = backdrop(); root.append(H("main", { class: "au-main" })); doc.body.append(root); }
     const focus = doc.activeElement && root.contains(doc.activeElement) ? [...root.querySelectorAll("input")].indexOf(doc.activeElement) : -1;
     const card = H("div", { class: "au-card" + (mode === "create" ? " au-compact" : "") },
-      H("div", { class: "au-top" }, H("img", { class: "au-logo", src: "icons/icon-192.png", alt: "", width: 64, height: 64 }), H("b", null, "Trading Interview Practice")), body());
+      brand(), body());
     root.lastChild.replaceChildren(card); rules();
     if (focus >= 0) { const i = root.querySelectorAll("input")[focus]; if (i) { i.focus(); i.setSelectionRange && i.type !== "email" && i.setSelectionRange(i.value.length, i.value.length); } }
   }
