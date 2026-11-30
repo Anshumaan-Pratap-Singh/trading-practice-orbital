@@ -68,37 +68,9 @@ let observedView=null,observedMist=null,observedActions=null,layoutFrame=0;
 function measureRightStack(settling=false){
  if(!settling)layoutFrame=0;
  const view=document.querySelector('.app .view:has(>.hero)');
- if(!view||innerWidth<1000)return;
- const mist=view.querySelector('.rd-mist,.orb-empty-mist'),actions=view.querySelector(':scope > .tip-dash2:not(.rd-dash)'),weak=view.querySelector(':scope > .tip-weakcard:not(.rd-mist)');
- if(!mist||!actions||!weak)return;
- const m=mist.getBoundingClientRect(),v=view.getBoundingClientRect();
- const scale=Number(view.style.getPropertyValue('--orb-dashboard-fit'))||1;
- const next=Math.ceil((m.bottom-v.top)/scale+Math.max(16,m.width/scale*.09));
- const rightWidth=(m.width/scale)+'px';if(view.style.getPropertyValue('--orb-right-width')!==rightWidth)view.style.setProperty('--orb-right-width',rightWidth);
- const aTop=next+'px';
- if(view.style.getPropertyValue('--orb-action-top')!==aTop)view.style.setProperty('--orb-action-top',aTop);
- const hero=view.querySelector('.hero'),grid=hero?.querySelector('.grid4'),main=grid?.querySelector('.stat'),daily=view.querySelector('.rd-daily');
- if(!hero||!grid||!main||!daily)return;
- const g=grid.getBoundingClientRect(),c=main.getBoundingClientRect(),hr=hero.getBoundingClientRect();
- const legend=hero.querySelector('.tip-key')?.getBoundingClientRect();
- const first=Math.ceil(Math.max(g.bottom-hr.top,c.bottom-hr.top,legend?legend.bottom-hr.top:0)/scale+8);
- const set=(k,n)=>{const value=n+'px';if(view.style.getPropertyValue(k)!==value)view.style.setProperty(k,value)};
- set('--orb-first-row',first);
- const d=daily.getBoundingClientRect(),a=actions.getBoundingClientRect();
- const margin=parseFloat(getComputedStyle(daily).marginTop)||0;
- const second=Math.ceil(Math.max(d.height/scale+margin,(a.bottom-d.top)/scale+margin+12));
- set('--orb-second-row',second);
- view.style.removeProperty('--orb-weak-offset');
- // Fit the entire visible dashboard into the stationary viewport without
- // changing circle diameter ratios or changing the shared sidebar geometry.
- const visible=[hero,daily,mist,actions,weak,view.querySelector('.rd-dcard')].filter(el=>el&&el.getClientRects().length&&getComputedStyle(el).display!=='none');
- const bottom=Math.max(...visible.map(el=>el.getBoundingClientRect().bottom));
- const natural=(bottom-v.top)/scale;
- const available=view.clientHeight-4;
- const fit=Math.min(1,available/Math.max(1,natural));
- const nextFit=Math.floor(fit*10000)/10000;
- if(Math.abs(nextFit-scale)>.001){view.style.setProperty('--orb-dashboard-fit',String(nextFit));if(!settling)queueRightStack();}
- 
+ if(!view)return;
+ // Intrinsic grid rows now own layout. Do not shrink text or cards to fit.
+ for(const key of ['--orb-dashboard-fit','--orb-right-width','--orb-action-top','--orb-first-row','--orb-second-row','--orb-weak-offset'])view.style.removeProperty(key);
 }
 function queueRightStack(){if(!layoutFrame)layoutFrame=requestAnimationFrame(()=>measureRightStack())}
 const stackObserver=new ResizeObserver(queueRightStack);

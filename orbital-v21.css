@@ -2363,3 +2363,48 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:10px!important;gap:3px!important}
  #root .app>.view:has(>.hero) .hero .tip-key-i b{margin-left:2px!important}
 }
+
+/* 21.33 — full-size dashboard typography; reflow the cards, never scale the dashboard. */
+@media(min-width:1000px){
+ #root .app>.view:has(>.hero){
+  scale:1!important;transform:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:none;scrollbar-gutter:auto!important;
+  grid-template-areas:". orbit mistakes" ". orbit actions" ". orbit daily" "weak weak weak" "firms firms firms"!important;
+  grid-template-rows:repeat(5,max-content)!important;row-gap:12px!important;
+  align-content:start!important;
+ }
+ #root .app>.view:has(>.hero)::-webkit-scrollbar{display:none}
+ #root .app>.view:has(>.hero)>.hero{align-self:center!important;min-width:0!important;padding:8px 0!important}
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,64dvh,580px)}
+ #root .app>.view:has(>.hero)>.rd-mist,#root .app>.view:has(>.hero)>.orb-empty-mist{
+  min-height:0!important;margin:0!important;padding:16px!important;
+ }
+ #root .app>.view:has(>.hero)>.tip-dash2:not(.rd-dash){
+  grid-area:actions!important;position:relative!important;inset:auto!important;width:100%!important;
+  align-self:start!important;margin:0!important;gap:12px!important;
+ }
+ #root .app>.view:has(>.hero) .tip-act:not(.rd-daily){min-height:76px!important;padding:12px 14px!important;flex-wrap:nowrap!important}
+ #root .app>.view:has(>.hero) .tip-act:not(.rd-daily) .tip-act-h{min-width:0}
+ #root .app>.view:has(>.hero) .tip-act:not(.rd-daily) .tip-act-h b{font-size:clamp(16px,1.5vw,22px)!important}
+ #root .app>.view:has(>.hero) .tip-act:not(.rd-daily) .tip-act-h .small{font-size:clamp(12px,1.05vw,15px)!important}
+ #root .app>.view:has(>.hero) .rd-daily{
+  grid-area:daily!important;position:relative!important;inset:auto!important;margin:0!important;width:100%!important;
+  min-height:0!important;padding:14px!important;gap:7px!important;border:1px solid var(--line)!important;
+  border-radius:22px!important;background:var(--surface)!important;align-self:start!important;
+ }
+ #root .app>.view:has(>.hero) .rd-daily::before{display:none!important}
+ #root .app .view:has(>.hero) .rd-daily :is(.tip-act-h,.rd-week,.btn){left:auto!important}
+ #root .app .view:has(>.hero) .rd-daily .tip-act-h .gicon{position:static!important;display:inline-grid!important;vertical-align:middle;margin-right:6px}
+ #root .app .view:has(>.hero) .rd-daily .tip-act-h .small{font-size:12px!important}
+ #root .app .view:has(>.hero) .rd-daily .btn{font-size:14px!important}
+ #root .app .orb-empty-mist .orb-mist-row,#root .app .rd-mist .rd-mrow{font-size:clamp(12px,1vw,15px)!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 16px!important;min-height:24px!important}
+ #root .app .orb-empty-mist .orb-mist-row span,#root .app .rd-mist .rd-mname b{white-space:normal!important}
+ #root .app .orb-empty-mist h3,#root .app .rd-mist h3{font-size:clamp(15px,1.3vw,20px)!important;white-space:normal!important}
+ #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:clamp(12px,2.7cqw,16px)!important}
+ #root .app>.view:has(>.hero)>.tip-weakcard:not(.rd-mist)>p,#root .app .view:has(>.hero)>.tip-weakcard:not(.rd-mist) .tip-weak>p{font-size:clamp(12px,1vw,15px)!important}
+}
+@media(max-width:999px){
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-main:calc(.45 * var(--orb-d));--orb-side:calc(.26 * var(--orb-d));--orb-radius:calc(.369 * var(--orb-d))}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-lbl{font-size:clamp(9px,calc(.029 * var(--orb-d)),14px)!important}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-big{font-size:clamp(15px,calc(.049 * var(--orb-d)),24px)!important}
+}
