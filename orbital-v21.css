@@ -1742,3 +1742,14 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  border-color:var(--lesson-color,var(--orb-purple));
  box-shadow:0 0 18px color-mix(in srgb,var(--lesson-color,var(--orb-purple)) 24%,transparent);
 }
+
+/* 21.21 — explicit tracker header foregrounds for both themes and states.
+   Preserve the animated curves and existing background colours. */
+:root:not([data-theme=dark]) #root .app .rd-view .trk2-sec>.trk2-h,
+:root:not([data-theme=dark]) #root .app .rd-view .trk2-sec>.trk2-h *{
+ color:#000!important;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h,
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h *{
+ color:#fff!important;
+}

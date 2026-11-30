@@ -265,6 +265,17 @@ const { chromium } = require('playwright');
       await page.waitForTimeout(550);
       const secondState=await typeBar.evaluate(el=>({open:el.getAttribute('aria-expanded'),opacity:Number(getComputedStyle(el,'::before').opacity)}));
       if(firstState.open===initial||secondState.open!==initial||firstState.duration<=0||!firstState.mask.includes('data:image/svg+xml')||Math.abs(firstState.opacity-secondState.opacity)<.3)throw Error('Tracker accordion artwork transition failed '+JSON.stringify({firstState,secondState}));
+      const originalTrackerTheme=await page.evaluate(()=>document.documentElement.getAttribute('data-theme'));
+      for(const [theme,expected] of [['light','rgb(0, 0, 0)'],['dark','rgb(255, 255, 255)']]){
+        await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+        for(let state=0;state<2;state++){
+          await page.waitForTimeout(400);
+          const actual=await page.locator('.trk2-sec>.trk2-h').evaluateAll(nodes=>nodes.flatMap(h=>[h,...h.querySelectorAll('b,.trk-chev,.small.muted')].map(n=>({label:n.textContent.trim(),color:getComputedStyle(n).color}))));
+          if(!actual.length||actual.some(x=>x.color!==expected))throw Error('Tracker '+theme+' accordion text contrast failed '+JSON.stringify(actual));
+          await typeBar.click();
+        }
+      }
+      await page.evaluate(t=>{if(t===null)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t)},originalTrackerTheme);
       await page.screenshot({path:'smoke-'+width+'-tracker-accordion.png'});
       await page.getByRole('tab',{name:'Trading firms',exact:true}).click();
       await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
