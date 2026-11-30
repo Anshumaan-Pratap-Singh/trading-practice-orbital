@@ -1341,3 +1341,82 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 @media(max-width:650px){
  #root .app .orb-lesson-library>.orb-topic-header .orb-topic-progress{width:100%;max-width:none;min-width:0}
 }
+
+
+/* 21.4 — Firms: the question-bank visual language, original animated company
+   logos, full names and a contained grid. The Tracker and firm guides are unchanged. */
+#root .app>.view.rd-view:has(>.rd-head){
+ display:flex!important;flex-direction:column!important;align-items:stretch;
+ gap:clamp(8px,1.35dvh,14px)!important;min-width:0;
+}
+#root .app>.view.rd-view:has(>.rd-head)>.trk-seg{flex:none;margin:0;max-width:350px;align-self:flex-start}
+#root .app>.view.rd-view>.rd-head{
+ flex:none;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:clamp(12px,2dvh,20px) clamp(16px,2vw,28px)!important;
+ border:1px solid color-mix(in srgb,var(--orb-purple) 32%,var(--line))!important;border-radius:20px!important;
+ background:radial-gradient(ellipse at 95% 130%,color-mix(in srgb,var(--orb-purple) 16%,var(--surface)),transparent 58%),var(--surface)!important;
+}
+#root .app>.view.rd-view>.rd-head>div:first-child{flex:1;min-width:0}
+#root .app>.view.rd-view>.rd-head h2{font-size:clamp(22px,2.45vw,34px);line-height:1.15;letter-spacing:-.035em}
+#root .app>.view.rd-view>.rd-head p{font-size:clamp(12px,1.12vw,15px);line-height:1.4;margin:5px 0 0!important;color:var(--text-2)}
+#root .app>.view.rd-view>.rd-head .rd-how summary{border:1px solid color-mix(in srgb,var(--orb-purple) 34%,var(--line));border-radius:999px;padding:7px 12px;white-space:nowrap;font-size:12px;background:var(--surface)}
+#root .app>.view.rd-view>.rd-head .rd-how[open] ul{max-width:none;max-height:21dvh;overflow:auto;overscroll-behavior:contain}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr);
+ align-items:end;gap:10px;padding:0!important;margin:0!important;flex:none;z-index:6!important;
+}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar>.search{grid-column:4;grid-row:1;align-self:end;min-width:0;width:100%}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar>.tf-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;max-width:100%;margin:0}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar .flbl{width:auto;font-size:11px}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-ctl{width:100%;min-width:0}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-btn,#root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-dd{width:100%;min-width:0;max-width:100%}
+#root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-btn,#root .app>.view.rd-view:has(>.rd-head)>.fbar .search .inp{min-height:36px;border-radius:999px;min-width:0}
+#root .app>.view.rd-view:has(>.rd-head)>.tip-fcount{flex:none;margin:0;min-height:20px;padding:0}
+#root .app>.view.rd-view:has(>.rd-head)>.rd-apps{max-height:20dvh;overflow:auto;overscroll-behavior:contain;border-radius:17px}
+#root .app>.view.rd-view:has(>.rd-head)>.rd-cards{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;
+ gap:clamp(10px,1.2vw,16px);min-width:0;min-height:0;padding:3px 7px 7px 1px;
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card{
+ min-width:0;min-height:0;border-radius:20px;background:var(--surface);
+ border:1px solid var(--line);box-shadow:none;
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-art{
+ height:clamp(110px,14dvh,146px);flex:none;overflow:hidden;
+ background:radial-gradient(ellipse at 95% 130%,color-mix(in srgb,var(--tc) 17%,var(--surface)),transparent 64%),var(--surface-2);
+ border-bottom:1px solid var(--line);
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .tbody{padding:12px 14px 14px;gap:7px;min-width:0}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .tbody h3{
+ font-size:clamp(16px,1.45vw,21px);font-weight:700;line-height:1.25;letter-spacing:-.025em;
+ white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;display:block;
+}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .tbody p{font-size:clamp(11px,1.02vw,14px);line-height:1.35}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .tfoot{gap:8px;flex-wrap:wrap;margin-top:auto}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cmeta{flex:1 1 110px;min-width:0;gap:6px}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cmeta .rd-bar{max-width:none;min-width:30px}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cmeta .rd-num{white-space:nowrap}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cmeta .rd-num::after{content:" / 100";font-size:10px;color:var(--text-2);font-weight:500}
+#root .app>.view.rd-view:has(>.rd-head) .rd-card .start{flex:none;border-radius:999px;padding:7px 13px}
+#root .app>.view.rd-view:has(>.rd-head)>.rd-foot{font-size:10px;flex:none;line-height:1.3}
+@media(min-width:1000px) and (min-height:590px){
+ #root .app>.view.rd-view:has(>.rd-head){overflow:hidden!important;scrollbar-gutter:auto!important}
+ #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{
+  flex:1 1 0!important;min-height:0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;
+ }
+ #root .app>.view.rd-view:has(>.rd-head)>.tip-fempty{flex:1 1 0;min-height:0;overflow:auto}
+}
+@media(min-width:1000px) and (max-width:1150px){
+ #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:999px){
+ #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .app>.view.rd-view:has(>.rd-head)>.fbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .app>.view.rd-view:has(>.rd-head)>.fbar>.search{grid-column:2;grid-row:2}
+}
+@media(max-width:560px){
+ #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{grid-template-columns:minmax(0,1fr)}
+ #root .app>.view.rd-view>.rd-head{align-items:flex-start}
+ #root .app>.view.rd-view>.rd-head>div:first-child{flex-basis:100%}
+ #root .app>.view.rd-view:has(>.rd-head)>.fbar .tf-pop{min-width:145px;max-width:78vw}
+}

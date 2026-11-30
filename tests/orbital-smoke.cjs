@@ -183,6 +183,25 @@ const { chromium } = require('playwright');
       await page.locator('.orb-coding-library .orb-question-row').first().waitFor();
       await page.locator('.orb-coding-library .orb-lesson-back').click();
       await page.locator('.orb-coding-home').waitFor();
+
+      // Firms retain real names and original animation nodes in the fixed-shell card grid.
+      await page.locator('.top .tabs .tab').filter({hasText:'Firms'}).click();
+      await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
+      await page.waitForTimeout(400);
+      const firmsFit=await page.evaluate(()=>{
+        const view=document.querySelector('.rd-view:has(>.rd-head)'),grid=view.querySelector('.rd-cards'),header=view.querySelector('.rd-head'),cards=[...grid.querySelectorAll('.rd-card')],before=header.getBoundingClientRect().top;
+        grid.scrollTop=160;const drift=Math.abs(header.getBoundingClientRect().top-before);grid.scrollTop=0;
+        return {count:cards.length,names:cards.every(c=>c.querySelector('.tbody h3')?.textContent.trim()),logos:cards.every(c=>c.querySelector('.lgx i')),radius:getComputedStyle(header).borderRadius,outer:document.documentElement.scrollHeight,viewport:innerHeight,scroll:getComputedStyle(grid).overflowY,height:grid.clientHeight,bottom:grid.getBoundingClientRect().bottom,drift};
+      });
+      if(firmsFit.count<50||!firmsFit.names||!firmsFit.logos||firmsFit.radius!=='20px'||firmsFit.outer>height+2||firmsFit.scroll!=='auto'||firmsFit.height<90||firmsFit.bottom>height+2||firmsFit.drift>1)throw Error('Firms layout failed '+JSON.stringify(firmsFit));
+      await page.screenshot({path:'smoke-'+width+'-firms-redesign.png'});
+      await page.locator('.rd-view>.rd-cards .rd-card .start').first().click();
+      await page.locator('.rd-view .tm-titlebar .tm-gname').waitFor();
+      await page.locator('.rd-view .tm-titlebar button').first().click();
+      await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
+      await page.getByRole('tab',{name:'Tracker',exact:true}).click();
+      await page.getByRole('tab',{name:'Trading firms',exact:true}).click();
+      await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
       await context.close();
     }
   } finally {await browser.close()}
