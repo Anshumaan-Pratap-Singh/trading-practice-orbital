@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
       await page.screenshot({path:'smoke-'+width+'-dashboard.png'});
       const check=await page.evaluate(()=>({width:innerWidth,height:innerHeight,body:document.documentElement.scrollHeight,app:document.querySelector('.app').getBoundingClientRect().height,build:getComputedStyle(document.querySelector('.brand .logo'),'::after').content,ring:document.querySelector('.hero .tip-ring svg').getAttribute('viewBox')}));
       console.log(JSON.stringify(check));
-      if(check.body>height+2||check.app>height+2||!check.build.includes('20')||!check.ring)throw Error('Orbital viewport or build check failed');
+      if(check.body>height+2||check.app>height+2||!check.build.includes('21')||!check.ring)throw Error('Orbital viewport or build check failed');
       const satellite=await page.evaluate(()=>[...document.querySelectorAll('.hero .grid4>.stat')].slice(1).map(el=>{const a=el.getBoundingClientRect(),b=el.lastElementChild.getBoundingClientRect();return {label:el.querySelector('.stat-lbl').textContent,overflow:Math.max(0,b.bottom-a.bottom)}}));console.log('satellite bounds',JSON.stringify(satellite));if(satellite.some(x=>x.overflow>2))throw Error('Satellite text overflow');
       const geometry=await page.evaluate(()=>{const rr=[...document.querySelectorAll('.hero .grid4>.stat')].map(e=>e.getBoundingClientRect());const a=rr[0],r=a.width/2;return rr.slice(1).map(b=>({diameterRatio:b.width/a.width,edgeGapRatio:(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)-r-b.width/2)/a.width}))});console.log('reference geometry',JSON.stringify(geometry));const expected=[176/320,164/320,162/320];if(geometry.some((g,i)=>Math.abs(g.diameterRatio-expected[i])>.025||Math.abs(g.edgeGapRatio-6/320)>.009))throw Error('Circle geometry differs from reference');
       const spacing=await page.evaluate(()=>{const m=document.querySelector('.rd-mist,.orb-empty-mist').getBoundingClientRect(),a=document.querySelector('.view:has(>.hero)>.tip-dash2:not(.rd-dash)').getBoundingClientRect(),w=document.querySelector('.view:has(>.hero)>.tip-weakcard:not(.rd-mist)').getBoundingClientRect();return {gap:a.top-m.bottom,ratio:(a.top-m.top)/m.width,actionsOverlapWeak:a.bottom-w.top}});console.log('right stack',JSON.stringify(spacing));if(spacing.gap<0||spacing.ratio<.45||spacing.ratio>.95||spacing.actionsOverlapWeak>2)throw Error('Right stack spacing differs from reference');
@@ -103,6 +103,31 @@ const { chromium } = require('playwright');
       await page.locator('[data-lesson-group="prob"]').waitFor();
       await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'));
       await page.screenshot({path:'smoke-'+width+'-lessons-overview-light.png'});
+
+      const checkLinks=async count=>{
+        await page.waitForTimeout(350);
+        const links=await page.evaluate(()=>{const m=document.querySelector('.orb-lesson-orbit'),s=m.querySelector('svg.orb-lesson-connectors'),b=s.getBoundingClientRect(),rows=[...m.querySelectorAll('.orb-lesson-topic')];return [...s.querySelectorAll('path')].map((p,i)=>{const end=p.getPointAtLength(p.getTotalLength()),r=rows[i].getBoundingClientRect();return {length:p.getTotalLength(),dy:Math.abs(end.y-(r.top+r.height/2-b.top)),dx:Math.abs(end.x-(r.left-b.left+3)),paint:getComputedStyle(p).stroke,units:s.querySelector('linearGradient')?.getAttribute('gradientUnits')}})});
+        if(links.length!==count||links.some(x=>x.length<10||x.dx>2||x.dy>2||x.paint==='none'||x.units!=='userSpaceOnUse'))throw Error('Orbital connectors incomplete '+JSON.stringify(links));
+      };
+      await checkLinks(9);
+      for(const [label,key,count,group,id] of [['Trainers','trainers',5,'mental','mmt'],['Market Games','games',4,'make','trading']]){
+        await page.locator('.top .tabs .tab').filter({hasText:label}).click();
+        await page.locator('.orb-practice-home[data-orb-library="'+key+'"]').waitFor();
+        await checkLinks(count);
+        await page.screenshot({path:'smoke-'+width+'-'+key+'-overview.png'});
+        await page.locator('[data-practice-group="'+group+'"]').click();
+        await page.locator('[data-practice-id="'+id+'"] .tart-svg').waitFor();
+        const cards=await page.locator('.orb-practice-library .orb-lesson-row').count(),art=await page.locator('.orb-practice-library .tart-svg').count();
+        if(cards!==(key==='trainers'?4:3)||cards!==art)throw Error('Original animated cards missing for '+key);
+        await page.waitForTimeout(300);
+        await page.screenshot({path:'smoke-'+width+'-'+key+'-topic.png'});
+        await page.locator('[data-practice-id="'+id+'"] .start').click();
+        await page.locator('.view.game-view').waitFor();
+        await page.locator('.view .tm-titlebar button').first().click();
+        await page.locator('[data-practice-id="'+id+'"]').waitFor();
+        await page.locator('.orb-lesson-back').click();
+        await page.locator('.orb-practice-home').waitFor();
+      }
       await context.close();
     }
   } finally {await browser.close()}

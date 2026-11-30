@@ -5,7 +5,7 @@ const CORE = [
 "anim.css",
 "anim.js",
 "app.css",
-"app-orbital-v20.js",
+"app-orbital-v21.js",
 "auth.css",
 "auth.js",
 "cards/court/JC.svg",
@@ -173,9 +173,9 @@ const CORE = [
 "logos/xtx.png",
 "manifest.webmanifest",
 "motion.css",
-"motion-orbital-v20.js",
-"orbital-v20.css",
-"orbital-v20.js",
+"motion-orbital-v21.js",
+"orbital-v21.css",
+"orbital-v21.js",
 "tip.css",
 "ui.css"
 ];
@@ -194,7 +194,7 @@ const BIG = [
 "pyodide/pyodide.js",
 "pyodide/python_stdlib.wasm"
 ];
-const CORE_CACHE = 'tip-orbital-v20-core', BIG_CACHE = 'tip-big-f94c81c55e', FONT_CACHE = 'tip-fonts-1';
+const CORE_CACHE = 'tip-orbital-v21-core', BIG_CACHE = 'tip-big-f94c81c55e', FONT_CACHE = 'tip-fonts-1';
 const KEEP = [CORE_CACHE, BIG_CACHE, FONT_CACHE];
 const url = p => new URL(p, self.registration.scope).href;
 const bigSet = new Set(BIG.map(url)), coreSet = new Set(CORE.map(url));

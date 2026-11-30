@@ -21,9 +21,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - name: Validate and stage website
         run: |
-          node --check orbital-v20.js
+          node --check orbital-v21.js
           node --check motion-orbital-v19.js
-          node --check app-orbital-v20.js
+          node --check app-orbital-v21.js
           mkdir -p _site
           cp *.html *.css *.js *.webmanifest _site/
           cp -r data cards icons logos clang pyodide _site/
