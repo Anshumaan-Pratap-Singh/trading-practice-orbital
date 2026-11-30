@@ -64,14 +64,23 @@ jobs:
           rm -f "$D/cards/court/SOURCES.md"
           ls -R "$D" | head -40
 
-      - name: Without the secrets, only check that the app compiles
+      - name: Build installable debug APK when signing secrets are unavailable
         if: steps.keys.outputs.ok != 'true'
+        env:
+          VERSION_NAME: ${{ steps.v.outputs.name }}-debug
+          VERSION_CODE: ${{ github.run_number }}
         run: |
           gradle -p android assembleDebug --no-daemon --stacktrace
-          echo "::error::The app compiles, but no APK was released: add the KEYSTORE_B64 and KEYSTORE_PASSWORD secrets (Settings > Secrets and variables > Actions), then run this again."
-          exit 1
+          cp android/app/build/outputs/apk/debug/app-debug.apk trading-interview-practice-debug.apk
+          echo "::warning::Debug APK only. It cannot update a differently signed release."
+      - uses: actions/upload-artifact@v4
+        if: steps.keys.outputs.ok != 'true'
+        with:
+          name: trading-interview-practice-debug
+          path: trading-interview-practice-debug.apk
 
       - name: Build and sign
+        if: steps.keys.outputs.ok == 'true'
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -84,13 +93,20 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk "trading-interview-practice-${VERSION_NAME}.apk"
           rm -f "$RUNNER_TEMP/release.jks"
 
+      - uses: actions/upload-artifact@v4
+        if: steps.keys.outputs.ok == 'true'
+        with:
+          name: trading-interview-practice-release
+          path: trading-interview-practice-*.apk
+
       - name: Attach to a release
+        if: steps.keys.outputs.ok == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.v.outputs.name }}
         run: |
           TAG="v$V"
-          NOTES="Offline Android app of Trading Interview Practice: every tab, trainer and game, with the C++ and Python runners, works without internet (firm links open in your browser). Install over the previous version to keep your progress (don't uninstall first). Progress in the app is separate from the Claude artifact: move it with Export Backup and Load Question Pack > Restore Backup."
+          NOTES="Phone-optimised Orbital edition of Trading Interview Practice: every tab, trainer and game, with the C++ and Python runners, works without internet (firm links open in your browser). Install over the previous version to keep your progress (don't uninstall first). Progress in the app is separate from the Claude artifact: move it with Export Backup and Load Question Pack > Restore Backup."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "trading-interview-practice-$V.apk" --clobber
           else

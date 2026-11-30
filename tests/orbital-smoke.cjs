@@ -282,6 +282,28 @@ const { chromium } = require('playwright');
       await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
       await context.close();
     }
+    // Phone layouts: all destinations reachable from the persistent icon dock.
+    for(const [width,height] of [[360,800],[390,844],[430,932],[844,390]]){
+      const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block',colorScheme:'dark'});
+      await context.route('**/cloud.js',r=>r.fulfill({contentType:'application/javascript',body:''}));
+      await context.route('**/auth.js',r=>r.fulfill({contentType:'application/javascript',body:''}));
+      const page=await context.newPage();await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+      await page.locator('.hero[data-orb-ready]').waitFor({timeout:30000});
+      for(const tab of ['Dashboard','Trading Questions','Coding Bank','Lessons','Trainers','Market Games','Firms','Glossary']){
+        await page.locator('.top .tabs .tab').filter({hasText:tab}).click();
+        await page.waitForTimeout(350);
+        const phone=await page.evaluate(()=>{const dock=document.querySelector('.top .tabs'),v=document.querySelector('.app>.view'),r=dock.getBoundingClientRect(),vr=v.getBoundingClientRect(),buttons=[...dock.querySelectorAll('.tab')];return {dock:getComputedStyle(dock).position,buttonCount:buttons.length,icons:buttons.every(b=>getComputedStyle(b,'::before').backgroundImage.includes('data:image/svg+xml')),allInView:buttons.every(b=>{const q=b.getBoundingClientRect();return q.left>=-1&&q.right<=innerWidth+1&&q.top>=0&&q.bottom<=innerHeight+1}),contentFits:vr.bottom<=r.top+1&&vr.width<=innerWidth&&vr.height>30,bodyFits:document.documentElement.scrollWidth<=innerWidth+1,active:buttons.find(b=>b.classList.contains('on'))?.getAttribute('aria-label')}});
+        if(phone.dock!=='fixed'||phone.buttonCount!==8||!phone.icons||!phone.allInView||!phone.contentFits||!phone.bodyFits||phone.active!==tab)throw Error('Mobile '+width+' '+tab+' '+JSON.stringify(phone));
+        await page.screenshot({path:'smoke-'+width+'-mobile-'+tab.replaceAll(' ','-')+'.png'});
+        const topic=page.locator('.orb-lesson-topic').first();
+        if(await topic.count()){
+          await topic.click();await page.waitForTimeout(250);
+          if(await page.locator('.orb-lesson-topic').count())throw Error('Mobile topic did not open: '+tab);
+          await page.screenshot({path:'smoke-'+width+'-mobile-'+tab.replaceAll(' ','-')+'-topic.png'});
+        }
+      }
+      await context.close();
+    }
     // Isolated authentication previews: no real account or network authentication.
     for(const [width,height] of [[1366,850],[1194,748],[390,844]]){
       const context=await browser.newContext({viewport:{width,height},colorScheme:'dark',serviceWorkers:'block'});
