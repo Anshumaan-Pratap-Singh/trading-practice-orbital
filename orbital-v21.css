@@ -2243,11 +2243,11 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app>.top .tabs>.tab:nth-of-type(n){--orb-node:25px}
  #root .app>.top .tabs>.tab::after{font-size:9px}
 }
-/* Geometry: for orbit diameter D, main radius=.175D, satellite radius=.14D,
-   orbit radius=.345D. Minimum gap=.027D even between sampled keyframes;
-   outer radius=.485D. The rail and all text have their own bounded space. */
+/* Shared orbit geometry: main radius=.22D, satellite radius=.125D,
+   orbit radius=.365D. Minimum interpolated gap exceeds .016D;
+   outer radius=.49D. The orbit remains bounded through a full rotation. */
 #root .app>.view:has(>.hero) .hero .grid4{
- --orb-d:min(100cqw,460px);--orb-main:calc(.35 * var(--orb-d));--orb-side:calc(.28 * var(--orb-d));--orb-radius:calc(.345 * var(--orb-d));
+ --orb-d:min(100cqw,460px);--orb-main:calc(.44 * var(--orb-d));--orb-side:calc(.25 * var(--orb-d));--orb-radius:calc(.365 * var(--orb-d));
  display:block!important;position:relative!important;width:var(--orb-d)!important;height:var(--orb-d)!important;
  max-width:100%!important;min-height:0!important;margin:0 auto!important;overflow:visible!important;box-sizing:border-box
 }
@@ -2281,7 +2281,7 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2)>.gicon svg{width:100%!important;height:100%!important}
 #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(3)>svg{width:calc(.105 * var(--orb-d))!important;height:calc(.061 * var(--orb-d))!important;flex:0 0 auto!important}
 @media(min-width:1000px){
- #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,47dvh,480px)}
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,60dvh,580px)}
  #root .app>.view:has(>.hero)>.hero{min-height:0!important;overflow:visible!important;container-type:inline-size}
  #root .app>.view:has(>.hero) .hero .tip-key{position:static!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%!important;margin:6px 0 0!important;gap:2px 12px!important}
  #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:clamp(10px,1.7cqw,13px)!important;padding:2px 0!important;line-height:1.15}
@@ -2290,4 +2290,40 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 }
 @media(prefers-reduced-motion:reduce){
  #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2){animation:none!important}
+}
+
+/* 21.31 — prominent dashboard core and a compact, readable category key. */
+#root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:clamp(11px,calc(.037 * var(--orb-d)),19px)!important}
+#root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-big{font-size:clamp(23px,calc(.074 * var(--orb-d)),38px)!important}
+#root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1)>.tip-ring>div{font-size:clamp(10px,calc(.029 * var(--orb-d)),17px)!important}
+#root .app>.view:has(>.hero) .hero .tip-key{
+ position:static!important;inset:auto!important;display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,max-content))!important;justify-content:center;
+ width:max-content!important;max-width:100%!important;gap:5px clamp(12px,3vw,38px)!important;
+ margin:8px auto 0!important;padding:0!important;
+}
+#root .app>.view:has(>.hero) .hero .tip-key-i{
+ display:flex!important;align-items:center;justify-content:flex-start!important;gap:6px!important;
+ min-width:0;min-height:0!important;padding:2px 0!important;
+ font-size:clamp(11px,2.65cqw,15px)!important;line-height:1.2;white-space:normal!important
+}
+#root .app>.view:has(>.hero) .hero .tip-key-i i{width:9px;height:9px;flex:0 0 9px}
+#root .app>.view:has(>.hero) .hero .tip-key-i span{white-space:normal!important;min-width:0}
+#root .app>.view:has(>.hero) .hero .tip-key-i b{margin-left:4px!important;flex:none;font-size:inherit!important;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:1000px){
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-lbl{font-size:clamp(10px,calc(.029 * var(--orb-d)),16px)!important}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-big{font-size:clamp(17px,calc(.048 * var(--orb-d)),28px)!important}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .small{font-size:clamp(8px,calc(.020 * var(--orb-d)),11px)!important}
+}
+@media(max-width:999px){
+ /* Preserve the previous generous mobile satellite sizes; the core still grows. */
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-main:calc(.42 * var(--orb-d));--orb-side:calc(.265 * var(--orb-d));--orb-radius:calc(.36 * var(--orb-d))}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-lbl{font-size:clamp(9px,calc(.027 * var(--orb-d)),13px)!important}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-big{font-size:clamp(14px,calc(.046 * var(--orb-d)),22px)!important}
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .small{font-size:clamp(7px,calc(.019 * var(--orb-d)),10px)!important}
+}
+@media(max-width:360px){
+ #root .app>.view:has(>.hero) .hero .tip-key{gap:4px 10px!important}
+ #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:10px!important;gap:4px!important}
+ #root .app>.view:has(>.hero) .hero .tip-key-i b{margin-left:2px!important}
 }
