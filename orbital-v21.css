@@ -1753,3 +1753,6 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 :root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h *{
  color:#fff!important;
 }
+
+/* 21.22 — remove the text enlargement control from the app header. */
+#root .app>.top>.orb-hide-text-size{display:none!important}

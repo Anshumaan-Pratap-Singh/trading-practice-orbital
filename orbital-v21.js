@@ -204,7 +204,14 @@ function libraryInset(){
 window.addEventListener('resize',libraryInset);
 function headerControls(){
  const top=document.querySelector('#root .app>.top');if(!top)return;
- const controls=[...top.children].filter(el=>!el.matches('.brand,.tabs')&&(el.matches('button,.theme-dd')||el.querySelector('button')));
+ const candidates=[...top.children].filter(el=>!el.matches('.brand,.tabs')&&(el.matches('button,.theme-dd')||el.querySelector('button')));
+ for(const el of candidates){
+   const b=el.matches('button')?el:el.querySelector('button');
+   const hint=[b?.title,b?.getAttribute('aria-label'),el.title,el.getAttribute('aria-label')].filter(Boolean).join(' ');
+   const isSize=!!b&&(/^(?:a\s*a)$/i.test(b.textContent.trim())||/(?:text|font)\s*size|(?:larger|enlarge|smaller|normal)\s*text|(?:increase|decrease)\s*(?:text|font)/i.test(hint));
+   if(isSize&&!el.classList.contains('orb-hide-text-size'))el.classList.add('orb-hide-text-size');
+ }
+ const controls=candidates.filter(el=>!el.classList.contains('orb-hide-text-size'));
  let offset=18;
  for(const el of controls.reverse()){
    el.classList.add('orb-settings-control');

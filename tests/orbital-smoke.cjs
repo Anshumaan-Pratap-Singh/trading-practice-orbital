@@ -26,6 +26,7 @@ const { chromium } = require('playwright');
       if(brandReference.mark==='none'||brandReference.markImage==='none')throw Error('Missing common brand logo');
       const checkBrand=async label=>{const next=await readBrand();if(JSON.stringify(next)!==JSON.stringify(brandReference))throw Error(label+' changes top-left branding '+JSON.stringify({expected:brandReference,actual:next}));};
       const navGeometry=await page.locator('.top .tabs .tab').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+      const sizeControl=await page.locator('.top>.orb-hide-text-size').count();if(!sizeControl||await page.locator('.top>.orb-hide-text-size:visible').count())throw Error('Text enlargement control is not hidden');
       const navCheck=await page.evaluate(()=>{const tabs=[...document.querySelectorAll('.top .tabs .tab')],controls=[...document.querySelectorAll('.top>.orb-settings-control')];return {labels:tabs.map(b=>b.getAttribute('aria-label')),controls:controls.map(b=>({right:innerWidth-b.getBoundingClientRect().right,top:b.getBoundingClientRect().top})),daily:document.querySelector('.rd-daily').getBoundingClientRect().height}});console.log('navigation',JSON.stringify(navCheck));if(navCheck.labels.some(x=>!x)||navCheck.controls.some(x=>x.right>180||x.top>30))throw Error('Navigation or control position failed');
       for(const theme of ['dark','light']){
         await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
