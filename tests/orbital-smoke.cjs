@@ -219,6 +219,16 @@ const { chromium } = require('playwright');
         return errors;
       });
       if(colorMismatch.length)throw Error('Firm motif colour mismatches '+JSON.stringify(colorMismatch));
+      const artOpacity=await page.locator('.rd-view>.rd-cards .rd-card .rd-art').first().evaluate(art=>{
+        const root=document.documentElement,original=root.getAttribute('data-theme'),values={};
+        for(const theme of ['light','dark']){
+          root.setAttribute('data-theme',theme);
+          values[theme]=Number(getComputedStyle(art,'::before').opacity);
+        }
+        if(original===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',original);
+        return values;
+      });
+      if(Math.abs(artOpacity.light-.43)>.001||Math.abs(artOpacity.dark-.49)>.001)throw Error('Firm artwork opacity mismatch '+JSON.stringify(artOpacity));
       await page.screenshot({path:'smoke-'+width+'-firms-redesign.png'});
       await page.locator('.rd-view>.rd-cards .rd-card .start').first().click();
       await page.locator('.rd-view .tm-titlebar .tm-gname').waitFor();
