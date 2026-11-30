@@ -296,6 +296,19 @@ const { chromium } = require('playwright');
         await btn.click();await page.waitForTimeout(350);
         const phone=await page.evaluate(()=>{const dock=document.querySelector('.top .tabs'),v=document.querySelector('.app>.view'),r=dock.getBoundingClientRect(),vr=v.getBoundingClientRect(),buttons=[...dock.querySelectorAll('.tab')],visible=buttons.filter(b=>getComputedStyle(b).display!=='none');return {dock:getComputedStyle(dock).position,buttonCount:buttons.length,visible:visible.length,icons:visible.every(b=>getComputedStyle(b,'::before').backgroundImage.includes('data:image/svg+xml')),allInView:visible.every(b=>{const q=b.getBoundingClientRect();return q.left>=-1&&q.right<=innerWidth+1&&q.top>=0&&q.bottom<=innerHeight+1}),contentFits:vr.bottom<=r.top+1&&vr.width<=innerWidth&&vr.height>30,bodyFits:document.documentElement.scrollWidth<=innerWidth+1,active:buttons.find(b=>b.classList.contains('on'))?.getAttribute('aria-label'),moreOpen:dock.classList.contains('orb-more-open'),arc: getComputedStyle(dock,'::after').backgroundImage.includes('data:image/svg+xml'),curve:buttons[3].getBoundingClientRect().top-buttons[0].getBoundingClientRect().top}});
         if(phone.dock!=='fixed'||phone.buttonCount!==8||phone.visible!==8||!phone.icons||!phone.allInView||!phone.contentFits||!phone.bodyFits||phone.active!==tab||phone.moreOpen||!phone.arc||phone.curve<15)throw Error('Mobile '+width+' '+tab+' '+JSON.stringify(phone));
+        // Exercise native Android-style edge-to-edge insets as well as ordinary web.
+        await page.evaluate(()=>{document.documentElement.style.setProperty('--sat','28px');document.documentElement.style.setProperty('--sab','24px');});
+        const edges=await page.evaluate(()=>{const v=document.querySelector('.app>.view'),nav=document.querySelector('.top .tabs'),vr=v.getBoundingClientRect(),nr=nav.getBoundingClientRect(),h=document.querySelector('.orb-lesson-hub');const hb=h?.getBoundingClientRect();return {gap:nr.top-vr.bottom,hubTop:hb?hb.top-vr.top:null,hubSquare:hb?Math.abs(hb.width-hb.height):0,header:vr.top,viewport:innerHeight};});
+        if(edges.gap<8||edges.hubTop!==null&&edges.hubTop<0||edges.hubSquare>2)throw Error('Native safe area / hub geometry '+JSON.stringify(edges));
+        if(tab==='Dashboard'){
+          const satellite=page.locator('.hero .grid4>.stat').nth(1);
+          const before=await satellite.boundingBox();await page.waitForTimeout(700);const after=await satellite.boundingBox();
+          if(!before||!after||Math.hypot(before.x-after.x,before.y-after.y)<2)throw Error('Dashboard satellites do not orbit');
+        }
+        await page.evaluate(()=>{const v=document.querySelector('.app>.view');v.scrollTop=v.scrollHeight;});
+        const bottom=await page.evaluate(()=>{const v=document.querySelector('.app>.view'),n=document.querySelector('.top .tabs');const last=document.querySelector('.orb-lesson-topic:last-child');return {remaining:v.scrollHeight-v.clientHeight-v.scrollTop,clearance:last?n.getBoundingClientRect().top-last.getBoundingClientRect().bottom:20};});
+        if(bottom.remaining>2||bottom.clearance<5)throw Error('Last card obscured '+JSON.stringify(bottom));
+        await page.evaluate(()=>{document.querySelector('.app>.view').scrollTop=0;});
         await page.screenshot({path:'smoke-'+width+'-mobile-'+tab.replaceAll(' ','-')+'.png'});
         const topic=page.locator('.orb-lesson-topic').first();
         if(await topic.count()){

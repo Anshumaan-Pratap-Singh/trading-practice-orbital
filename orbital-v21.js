@@ -272,10 +272,12 @@ function drawLibraryOrbit(){
    const b=row.getBoundingClientRect(),ex=b.left-box.left+3,ey=b.top+b.height/2-box.top;
    const path=paths[i];if(!path)return;
    if(stacked){
-     const t=rows.length===1?.5:i/(rows.length-1),a=Math.PI*(.59+.29*t);
-     const sx=cx+r*Math.cos(a),sy=cy+r*Math.sin(a);
-     const lane=Math.max(2,ex-9-18*t),bend=Math.min(32,Math.max(8,(ey-sy)*.24));
-     path.setAttribute('d','M '+sx+' '+sy+' C '+sx+' '+(sy+18)+' '+lane+' '+(sy+9)+' '+lane+' '+(sy+bend)+' L '+lane+' '+(ey-12)+' Q '+lane+' '+ey+' '+ex+' '+ey);
+     // One orbital spine links the hub to the list. Branches terminate at
+     // card centres instead of a bundle of overlapping lines.
+     const lane=Math.max(3,ex-14),last=rows[rows.length-1].getBoundingClientRect(),lastY=last.top+last.height/2-box.top;
+     const sx=cx-r*.73,sy=cy+r*Math.sqrt(1-.73*.73);
+     const trunk=i===0?'M '+sx+' '+sy+' C '+(sx-24)+' '+(sy+22)+' '+lane+' '+(sy+12)+' '+lane+' '+(sy+44)+' L '+lane+' '+(lastY-10)+' Q '+lane+' '+lastY+' '+(lane+10)+' '+lastY+' ':'';
+     path.setAttribute('d',trunk+'M '+lane+' '+(ey-12)+' Q '+lane+' '+ey+' '+ex+' '+ey);
    }else{
      const angle=rows.length===1?0:(i/(rows.length-1)*2-1)*Math.PI*.34;
      const sx=cx+r*Math.cos(angle),sy=cy+r*Math.sin(angle),dx=Math.max(12,ex-sx);
