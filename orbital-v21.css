@@ -857,7 +857,7 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app>.top .brand .logo{padding-left:32px;font-size:clamp(17px,1.55vw,23px);line-height:1.13;max-width:100%}
  #root .app>.top .tabs{
   width:min(28vw,43dvh)!important;height:min(68dvh,45vw)!important;
-  margin:0!important;position:fixed!important;top:clamp(68px,8.5dvh,90px);left:0;
+  margin:0!important;position:fixed!important;top:calc(50dvh - min(34dvh,22.5vw));left:0;
   pointer-events:none;overflow:visible!important;
  }
  #root .app>.top .tabs::after{
