@@ -12,11 +12,12 @@ const { chromium } = require('playwright');
       await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
       await page.locator('.hero .tip-ring').waitFor({timeout:30000});
       await page.waitForFunction(()=>document.querySelector('.hero .tip-ring svg')?.hasAttribute('viewBox'));
+      await page.locator('.hero[data-orb-ready]').waitFor();
       await page.waitForTimeout(700);
       await page.screenshot({path:'smoke-'+width+'-dashboard.png'});
       const check=await page.evaluate(()=>({width:innerWidth,height:innerHeight,body:document.documentElement.scrollHeight,app:document.querySelector('.app').getBoundingClientRect().height,build:getComputedStyle(document.querySelector('.brand .logo'),'::after').content,ring:document.querySelector('.hero .tip-ring svg').getAttribute('viewBox')}));
       console.log(JSON.stringify(check));
-      if(check.body>height+2||check.app>height+2||!check.build.includes('18')||!check.ring)throw Error('Orbital viewport or build check failed');
+      if(check.body>height+2||check.app>height+2||!check.build.includes('19')||!check.ring)throw Error('Orbital viewport or build check failed');
       const satellite=await page.evaluate(()=>[...document.querySelectorAll('.hero .grid4>.stat')].slice(1).map(el=>{const a=el.getBoundingClientRect(),b=el.lastElementChild.getBoundingClientRect();return {label:el.querySelector('.stat-lbl').textContent,overflow:Math.max(0,b.bottom-a.bottom)}}));console.log('satellite bounds',JSON.stringify(satellite));if(satellite.some(x=>x.overflow>2))throw Error('Satellite text overflow');
       const geometry=await page.evaluate(()=>{const rr=[...document.querySelectorAll('.hero .grid4>.stat')].map(e=>e.getBoundingClientRect());const a=rr[0],r=a.width/2;return rr.slice(1).map(b=>({diameterRatio:b.width/a.width,edgeGapRatio:(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)-r-b.width/2)/a.width}))});console.log('reference geometry',JSON.stringify(geometry));const expected=[176/320,164/320,162/320];if(geometry.some((g,i)=>Math.abs(g.diameterRatio-expected[i])>.025||Math.abs(g.edgeGapRatio-6/320)>.009))throw Error('Circle geometry differs from reference');
       const spacing=await page.evaluate(()=>{const m=document.querySelector('.rd-mist,.orb-empty-mist').getBoundingClientRect(),a=document.querySelector('.view:has(>.hero)>.tip-dash2:not(.rd-dash)').getBoundingClientRect(),w=document.querySelector('.view:has(>.hero)>.tip-weakcard:not(.rd-mist)').getBoundingClientRect();return {gap:a.top-m.bottom,ratio:(a.top-m.top)/m.width,actionsOverlapWeak:a.bottom-w.top}});console.log('right stack',JSON.stringify(spacing));if(spacing.gap<0||spacing.ratio<.45||spacing.ratio>.95||spacing.actionsOverlapWeak>2)throw Error('Right stack spacing differs from reference');
@@ -49,6 +50,38 @@ const { chromium } = require('playwright');
         await page.evaluate(()=>{const view=document.querySelector('#root .app>.view');if(view)view.scrollTop=0});
       }
       await page.waitForTimeout(300);await page.screenshot({path:'smoke-'+width+'-glossary.png'});
+      // Sample from before the navigation click, including the very first
+      // visible animation frame. No large-to-small flash is permitted.
+      for(const from of ['Glossary','Trading Questions']){
+        await page.locator('.top .tabs .tab').filter({hasText:from}).click();
+        await page.locator('.app>.view:not(:has(>.hero))').waitFor();
+        await page.waitForTimeout(300);
+        await page.evaluate(()=>{
+          window.__orbReturnFrames=[];
+          window.__orbReturnDone=false;
+          const started=performance.now();
+          let first=null;
+          function sample(now){
+            const v=document.querySelector('.app>.view:has(>.hero)'),hero=v?.querySelector('.hero'),main=hero?.querySelector('.grid4>.stat');
+            if(v&&main&&getComputedStyle(v).visibility==='visible'&&Number(getComputedStyle(v).opacity)>0.015){
+              if(first===null)first=now;
+              const r=main.getBoundingClientRect(),d=v.querySelector('.rd-daily')?.getBoundingClientRect(),w=v.querySelector('.tip-weakcard:not(.rd-mist)')?.getBoundingClientRect();
+              window.__orbReturnFrames.push({width:r.width,x:r.x,y:r.y,daily:d?.top,weak:w?.top,ready:hero.hasAttribute('data-orb-ready')});
+            }
+            if((first!==null&&now-first>650)||now-started>2500){window.__orbReturnDone=true;return}
+            requestAnimationFrame(sample);
+          }
+          requestAnimationFrame(sample);
+        });
+        await page.locator('.top .tabs .tab').filter({hasText:'Dashboard'}).click();
+        await page.waitForFunction(()=>window.__orbReturnDone===true);
+        const frames=await page.evaluate(()=>window.__orbReturnFrames);
+        if(frames.length<5||frames.some(f=>!f.ready))throw Error('Dashboard not gated before reveal');
+        const first=frames[0],last=frames[frames.length-1];
+        const drift=Math.max(...frames.flatMap(f=>['width','x','y','daily','weak'].map(k=>Math.abs(f[k]-last[k]))));
+        console.log('Dashboard return from '+from,JSON.stringify({first,last,drift,frames:frames.length}));
+        if(drift>2)throw Error('Dashboard changes geometry after first visible frame');
+      }
       await context.close();
     }
   } finally {await browser.close()}
