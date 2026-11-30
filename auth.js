@@ -25,7 +25,6 @@
     // All market figures are illustrative, deterministic and independent of the account.
     let seed=712;const rand=()=>{seed=seed*16807%2147483647;return seed/2147483647;};
     const f=n=>Number(n).toFixed(1), path=(points)=>'M'+points.map(p=>p.map(f).join(' ')).join('L');
-    const text=(x,y,s,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+s+'</text>';
     const edge='M707 -12C688 246 624 572 470 912';
     const prices=[];let p=315;
     for(let i=0;i<49;i++){p+=-3.45+(rand()-.46)*23+Math.sin(i*.39)*2.8;prices.push(p);}
@@ -38,9 +37,9 @@
       const mean=prices.slice(Math.max(0,i-7),i+1).reduce((a,b)=>a+b,0)/Math.min(i+1,8);
       mid.push([x,mean+4]);upper.push([x,mean-25-6*Math.sin(i*.25)]);lower.push([x,mean+27+9*Math.sin(i*.22)]);
     }
-    let grid='',labels='';
-    for(let i=0;i<7;i++){let y=84+i*45;grid+='<path d="M32 '+y+'H585" stroke="#9889bd" stroke-opacity=".13" stroke-dasharray="2 5"/>';labels+=text(590,y+3,(105.5-i*.75).toFixed(2),'fill="#aaa2c7" font-size="9" opacity=".65"');}
-    for(let i=0;i<8;i++){let x=43+i*72;grid+='<path d="M'+x+' 62V410" stroke="#9889bd" stroke-opacity=".10"/>';labels+=text(x,427,String(9+Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00'),'fill="#a8a0bf" font-size="9" opacity=".66"');}
+    let grid='';
+    for(let i=0;i<7;i++){let y=84+i*45;grid+='<path d="M32 '+y+'H585" stroke="#9889bd" stroke-opacity=".13" stroke-dasharray="2 5"/>';}
+    for(let i=0;i<8;i++){let x=43+i*72;grid+='<path d="M'+x+' 62V410" stroke="#9889bd" stroke-opacity=".10"/>';}
     const band=path(upper)+'L'+lower.slice().reverse().map(p=>p.map(f).join(' ')).join('L')+'Z';
     // Isometric volatility surface: perspective lattice, shaded facets, dense point lights.
     const R=34,C=65,vertices=[];
@@ -72,15 +71,6 @@
       }
     }
     for(let col=0;col<C;col+=4)wires+='<path d="'+path(vertices.map(r=>r[col].slice(0,2)))+'" fill="none" stroke="#a58ae7" stroke-width=".65" opacity=".17"/>';
-    // Small order-flow instrument; bars and rows are data-like, not live quotes.
-    let depth='',depthPoints=[];
-    for(let i=0;i<12;i++){
-      const y=15+i*15,qty=Math.round(170+rand()*680),bar=12+qty/11;
-      depth+=text(10,y+4,(102.75+(5-i)*.05).toFixed(2),'font-size="9" fill="#b1a6ca"')+
-        '<rect x="65" y="'+f(y-5)+'" width="'+f(bar)+'" height="10" rx="1.5" fill="'+(i<6?'#a98ce9':'#7285c4')+'" opacity="'+(.16+qty/2000).toFixed(2)+'"/>'+
-        text(154,y+4,qty,'font-size="9" text-anchor="end" fill="#c7bedf"');
-      depthPoints.push([65+bar,y]);
-    }
     let orbits='';
     for(let i=0;i<7;i++)orbits+='<ellipse cx="316" cy="618" rx="'+(230+i*23)+'" ry="'+(95+i*12)+'" transform="rotate(-17 316 618)" fill="none" stroke="#b39bec" stroke-width=".65" opacity="'+(.10-i*.009).toFixed(3)+'"/>';
     return '<svg class="au-terminal-art" viewBox="0 0 720 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
@@ -89,28 +79,17 @@
       '<radialGradient id="au-mesh-wash" cx=".55" cy=".63" r=".65"><stop stop-color="#8f65df" stop-opacity=".25"/><stop offset="1" stop-color="#8f65df" stop-opacity="0"/></radialGradient>'+
       '<linearGradient id="au-candle"><stop stop-color="#7661b5"/><stop offset=".6" stop-color="#bca1f6"/><stop offset="1" stop-color="#e2d2ff"/></linearGradient>'+
       '<linearGradient id="au-rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a85dd" stop-opacity=".48"/><stop offset=".45" stop-color="#e5d5ff"/><stop offset=".75" stop-color="#bda5ff"/><stop offset="1" stop-color="#9275e1" stop-opacity=".65"/></linearGradient>'+
-      '<linearGradient id="au-chart-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b49af8" stop-opacity=".16"/><stop offset="1" stop-color="#b49af8" stop-opacity="0"/></linearGradient>'+
-      '<linearGradient id="au-panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29263c" stop-opacity=".89"/><stop offset="1" stop-color="#191a26" stop-opacity=".83"/></linearGradient></defs>'+
+      '<linearGradient id="au-chart-area" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b49af8" stop-opacity=".16"/><stop offset="1" stop-color="#b49af8" stop-opacity="0"/></linearGradient></defs>'+
       '<g clip-path="url(#au-terminal-clip)"><rect width="720" height="900" fill="url(#au-terminal-wash)"/>'+
       '<path d="M-60 170C80 30 150 -30 355 -20" fill="none" stroke="#b29aea" stroke-width="65" opacity=".035"/>'+
       '<g font-family="Inter, sans-serif" class="au-market-chart"><g transform="translate(0 37)">'+
-      text(34,8,'MARKET STRUCTURE','font-size="10" font-weight="600" letter-spacing="2.4" fill="#c0b2e8"')+
-      text(34,27,'Price action / order flow','font-size="13" fill="#e1d9f5"')+
-      text(575,9,'ILLUSTRATIVE','text-anchor="end" font-size="8.5" letter-spacing="1.4" fill="#a49bbf"')+
-      grid+labels+'<path d="'+path(mid)+'L561 405H43Z" fill="url(#au-chart-area)"/>'+
+      grid+'<path d="'+path(mid)+'L561 405H43Z" fill="url(#au-chart-area)"/>'+
       '<path d="'+band+'" fill="#ad95f0" opacity=".07"/><path d="'+path(upper)+'" fill="none" stroke="#9f88da" stroke-width=".8" stroke-dasharray="4 5" opacity=".38"/><path d="'+path(lower)+'" fill="none" stroke="#9f88da" stroke-width=".8" stroke-dasharray="4 5" opacity=".38"/>'+
       volumes+candles+'<path d="'+path(mid)+'" fill="none" stroke="#cbb6ff" stroke-width="1.5" opacity=".82"/>'+
       '<path d="M35 405H581" stroke="#8d80aa" opacity=".34"/><circle cx="'+f(mid.at(-1)[0])+'" cy="'+f(mid.at(-1)[1])+'" r="3.4" fill="#e4d4ff"/>'+
       '</g></g>'+
       '<rect y="460" width="720" height="440" fill="url(#au-mesh-wash)"/>'+orbits+
       '<g class="au-terminal-mesh">'+facets+wires+highlights+mesh+'</g>'+
-      '<g font-family="Inter, sans-serif" transform="translate(27 481)">'+text(0,0,'VOLATILITY SURFACE','font-size="10" letter-spacing="2.2" fill="#c0b2e8"')+
-      text(0,17,'Implied volatility / strike / maturity','font-size="10" fill="#a49bbf"')+'</g>'+
-      '<g class="au-order-depth" transform="translate(411 355)" font-family="ui-monospace, monospace">'+
-      '<rect width="170" height="225" rx="13" fill="url(#au-panel)" stroke="#766398" stroke-opacity=".65"/>'+
-      text(12,20,'ORDER DEPTH','font-size="9" letter-spacing="1.2" fill="#c9b9ee"')+
-      '<path d="M12 30H158" stroke="#7d6d9b" opacity=".45"/><g transform="translate(0 33)">'+depth+'</g></g>'+
-      '<g transform="translate(33 865)" font-family="Inter, sans-serif">'+text(0,0,'σ(K,T)','font-size="13" font-style="italic" fill="#c2adef"')+text(61,0,'QUANTITATIVE RESEARCH','font-size="8.5" letter-spacing="1.5" fill="#9e92bd"')+'</g>'+
       '</g><path class="au-terminal-rim-halo" d="'+edge+'" fill="none" stroke="#ae91ff" stroke-width="16" opacity=".20"/><path class="au-terminal-rim" d="'+edge+'" fill="none" stroke="url(#au-rim)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>'+
       '</svg>';
   }

@@ -292,8 +292,8 @@ const { chromium } = require('playwright');
       if(check.grid!=='grid'||!check.art||!check.hidden||check.overflow||!check.formFits||!check.controls)throw Error('Quant terminal authentication layout failed '+JSON.stringify(check));
       for(const theme of ['dark','light']){
         await page.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
-        const appearance=await page.evaluate(()=>({palette:getComputedStyle(document.querySelector('.au')).getPropertyValue('--bg').trim(),width:document.querySelector('.au-card').getBoundingClientRect().width,dots:document.querySelectorAll('.au-terminal-mesh circle').length,chart:!!document.querySelector('.au-market-chart'),depth:!!document.querySelector('.au-order-depth'),theme:document.documentElement.getAttribute('data-theme')}));
-        if(appearance.palette!=='#171820'||appearance.width>371||appearance.dots<2100||!appearance.chart||!appearance.depth||appearance.theme!==theme)throw Error('Quant reference styling mismatch '+JSON.stringify(appearance));
+        const appearance=await page.evaluate(()=>({palette:getComputedStyle(document.querySelector('.au')).getPropertyValue('--bg').trim(),width:document.querySelector('.au-card').getBoundingClientRect().width,dots:document.querySelectorAll('.au-terminal-mesh circle').length,chart:!!document.querySelector('.au-market-chart'),depth:!!document.querySelector('.au-order-depth'),artLabels:document.querySelectorAll('.au-terminal-art text').length,theme:document.documentElement.getAttribute('data-theme')}));
+        if(appearance.palette!=='#171820'||appearance.width>371||appearance.dots<2100||!appearance.chart||appearance.depth||appearance.artLabels!==0||appearance.theme!==theme)throw Error('Quant reference styling mismatch '+JSON.stringify(appearance));
         await page.screenshot({path:'smoke-'+width+'-signin-'+theme+'.png'});
       }
       await page.getByRole('button',{name:'Create account',exact:true}).click();await page.getByRole('heading',{name:'Create your account'}).waitFor();
