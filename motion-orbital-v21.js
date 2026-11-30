@@ -1,4 +1,4 @@
-/* Trading Interview Practice: UI motion layer (23 Nov 2026).
+/* OrbiTrading: UI motion layer (23 Nov 2026).
    Adds motion without touching the React code. Timings match motion.css:
    fast 150ms (hover, colour), base 250ms (movement), pop-ups in 200ms / out 150ms.
    - top tabs: a pill that slides to the selected tab

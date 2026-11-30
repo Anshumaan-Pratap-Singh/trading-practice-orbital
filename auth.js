@@ -95,7 +95,7 @@
   }
   function brand() {
     const mark=H("span",{class:"au-brand-mark","aria-hidden":"true"},H("i"),H("i"),H("i"));
-    return H("div",{class:"au-top"},mark,H("div",{class:"au-brand-copy"},H("b",null,"Trading",H("br"),"Interview",H("br"),"Practice"),H("span",{class:"au-brand-sub"},"ORBITAL · 21")));
+    return H("div",{class:"au-top"},mark,H("div",{class:"au-brand-copy"},H("b",null,"OrbiTrading"),H("span",{class:"au-brand-sub"},"TRADING INTERVIEW PREPARATION")));
   }
 
   /* ---------- screens ---------- */

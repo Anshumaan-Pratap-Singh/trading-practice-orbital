@@ -106,7 +106,7 @@ jobs:
         run: |
           export VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER))
           gradle -p android assembleDebug --no-daemon --stacktrace
-          cp android/app/build/outputs/apk/debug/app-debug.apk trading-interview-practice-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk orbitrading-debug.apk
           echo "::warning::Preview APK. First transition from an older signing identity may require a backed-up reinstall."
 
       - name: Build and sign
@@ -120,7 +120,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           gradle -p android assembleRelease --no-daemon --stacktrace
-          cp android/app/build/outputs/apk/release/app-release.apk "trading-interview-practice-${VERSION_NAME}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "orbitrading-${VERSION_NAME}.apk"
           rm -f "$RUNNER_TEMP/release.jks"
 
 
@@ -129,7 +129,7 @@ jobs:
           SIGNED: ${{ steps.keys.outputs.ok }}
           V: ${{ steps.v.outputs.name }}
         run: |
-          if [ "$SIGNED" = true ]; then APK="trading-interview-practice-$V.apk"; else APK="trading-interview-practice-debug.apk"; fi
+          if [ "$SIGNED" = true ]; then APK="orbitrading-$V.apk"; else APK="orbitrading-debug.apk"; fi
           TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           test -s "$APK"
           unzip -tq "$APK"
@@ -160,8 +160,8 @@ jobs:
         with:
           name: verified-android-apk
           path: |
-            trading-interview-practice-*.apk
-            trading-interview-practice-*.apk.sha256
+            orbitrading-*.apk
+            orbitrading-*.apk.sha256
             apk-signature.txt
             apk-metadata.txt
 
@@ -172,18 +172,18 @@ jobs:
           TAG: ${{ steps.v.outputs.tag }}
           SIGNED: ${{ steps.keys.outputs.ok }}
         run: |
-          NOTES="Automatic Orbital Android build for commit $GITHUB_SHA. Includes the same site assets as this commit. Internet is required for sign-in and cloud sync."
+          NOTES="Automatic OrbiTrading Android build for commit $GITHUB_SHA. Includes the same site assets as this commit. Internet is required for sign-in and cloud sync."
           FLAGS=()
           if [ "$SIGNED" = true ]; then
-            APK="trading-interview-practice-$V.apk"
+            APK="orbitrading-$V.apk"
             NOTES="$NOTES Signed with the configured release key; install over a matching signed version to retain local data."
           else
-            APK="trading-interview-practice-debug.apk"
+            APK="orbitrading-debug.apk"
             NOTES="$NOTES DEBUG PREVIEW. Preview signing identity: cached-v1. The same cached preview key is used for future preview updates; the first transition from an older APK may require a backed-up reinstall. A permanent release signing key is still recommended."
             FLAGS+=(--prerelease --latest=false)
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
           else
-            gh release create "$TAG" "$APK" "$APK.sha256" --title "Trading Interview Practice $V" --notes "$NOTES" --target "$GITHUB_SHA" "${FLAGS[@]}"
+            gh release create "$TAG" "$APK" "$APK.sha256" --title "OrbiTrading $V" --notes "$NOTES" --target "$GITHUB_SHA" "${FLAGS[@]}"
           fi
