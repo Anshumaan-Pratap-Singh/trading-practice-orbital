@@ -1215,7 +1215,6 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 @media(max-width:999px){.orb-practice-home .orb-lesson-topics{height:auto;max-height:none;grid-template-rows:none;gap:10px}}
 
 /* 21.1 — Trading Questions: stationary shell, real topic orbit and independent result/detail scrollports. */
-#root .app:has(>:is(.orb-trading-view,.orb-coding-view))>.top .brand .logo::before{display:none}
 #root .app>.view:is(.orb-trading-view,.orb-coding-view){display:flex!important;flex-direction:column;align-items:stretch;gap:clamp(8px,1.5dvh,16px);min-width:0;min-height:0!important;scrollbar-gutter:auto!important}
 #root .app>.view:is(.orb-trading-home,.orb-coding-home) .orb-lessons-tools{align-items:center;justify-content:space-between;flex-wrap:wrap}
 #root .app :is(.orb-trading-home,.orb-coding-home) .tip-qbar{margin:0;gap:7px}
@@ -1295,7 +1294,6 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 @media(prefers-reduced-motion:reduce){#root .app .orb-qscroll .qrow{transition:none}}
 
 /* 21.2 — Coding Bank: same topic orbit and result layout, responsive workspace. */
-#root .app:has(>.view.orb-coding-view)>.top .brand .logo{padding-left:0}
 #root .app .orb-coding-home .orb-runner-settings>.card{padding:0!important;background:transparent;border:0;box-shadow:none}
 #root .app .orb-coding-home .orb-runner-settings{max-width:min(100%,520px);min-width:0}
 #root .app>.view.orb-coding-home:has(.orb-runner-settings input){overflow-y:auto!important}
