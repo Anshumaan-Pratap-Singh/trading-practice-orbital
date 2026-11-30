@@ -22,7 +22,7 @@ jobs:
       - name: Validate and stage website
         run: |
           node --check orbital-v21.js
-          node --check motion-orbital-v19.js
+          node --check motion-orbital-v21.js
           node --check app-orbital-v21.js
           mkdir -p _site
           cp *.html *.css *.js *.webmanifest _site/
