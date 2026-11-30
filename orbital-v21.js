@@ -282,7 +282,22 @@ function observeLibraryOrbit(){
 }
 window.addEventListener('resize',queueLibraryOrbit);
 
-let pending=false;function refresh(){pending=false;nav();hubIcons();hookOrbitalMotion();headerControls();glossary();question();dashboard();scrollShell();observeRightStack();prepareDashboard();libraryInset();observeLibraryOrbit()}
+/* Phone dock: retain the eight real tab buttons; expose the secondary four in a sheet. */
+const mobileNames=['Home','Trading','Coding','Lessons','Trainers','Games','Firms','Glossary'];
+function mobileDock(){
+ const tabs=document.querySelector('#root .app>.top .tabs');if(!tabs)return;
+ [...tabs.querySelectorAll('.tab')].forEach((b,i)=>{if(b.dataset.mobileLabel!==mobileNames[i])b.dataset.mobileLabel=mobileNames[i]});
+ let more=tabs.querySelector('.orb-mobile-more');
+ if(!more){
+  more=document.createElement('button');more.type='button';more.className='orb-mobile-more';more.textContent='More';more.setAttribute('aria-label','More sections');more.setAttribute('aria-expanded','false');tabs.appendChild(more);
+  more.addEventListener('click',()=>{const open=tabs.classList.toggle('orb-more-open');more.setAttribute('aria-expanded',String(open));});
+ }
+}
+function closeMobileDock(tabs){if(!tabs)return;tabs.classList.remove('orb-more-open');tabs.querySelector('.orb-mobile-more')?.setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{const tabs=document.querySelector('#root .app>.top .tabs');if(tabs&&(!tabs.contains(e.target)||e.target.closest('.tab')))closeMobileDock(tabs);},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const tabs=document.querySelector('#root .app>.top .tabs');if(tabs?.classList.contains('orb-more-open')){closeMobileDock(tabs);tabs.querySelector('.orb-mobile-more')?.focus()}}});
+window.addEventListener('resize',()=>{if(innerWidth>=700)closeMobileDock(document.querySelector('#root .app>.top .tabs'))});
+let pending=false;function refresh(){pending=false;nav();mobileDock();hubIcons();hookOrbitalMotion();headerControls();glossary();question();dashboard();scrollShell();observeRightStack();prepareDashboard();libraryInset();observeLibraryOrbit()}
 function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh)}}
 new MutationObserver(schedule).observe(document.getElementById('root'),{childList:true,subtree:true});schedule();
 })();
