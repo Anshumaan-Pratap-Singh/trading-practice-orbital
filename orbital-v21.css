@@ -2515,3 +2515,75 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app .view:has(>.hero) .tip-weakcard:not(.rd-mist) .tip-weak:not(:has(.tip-weak-r))>.tip-lbl::after{margin:5px 0 3px!important;height:6px!important}
  #root .app .view:has(>.hero) .rd-dcard{min-height:0!important;overflow:auto;overscroll-behavior:contain;margin:0!important}
 }
+
+
+/* 21.35 — fill the available dashboard space with content, not empty padding.
+   Keep the desktop navigation coordinates and the fixed viewport intact. */
+@media(min-width:1000px){
+ #root .app>.view:has(>.hero){
+  grid-template-rows:minmax(0,1.02fr) minmax(0,.91fr) minmax(0,.99fr) minmax(0,.66fr)!important;
+ }
+ #root .app>.view:has(>.hero) .hero .grid4{
+  --orb-d:min(100cqw,calc(100cqh - 62px),640px);
+  /* At every orbital angle the core and satellites retain a positive gap. */
+  --orb-main:calc(.455 * var(--orb-d));--orb-side:calc(.265 * var(--orb-d));--orb-radius:calc(.369 * var(--orb-d));
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2)>div:not(.tip-ring):not(.gicon){
+  width:78%!important;max-width:78%!important;gap:calc(.003 * var(--orb-d));
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-lbl{
+  font-size:clamp(9px,calc(.029 * var(--orb-d)),17px)!important;line-height:1.07!important;
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .stat-big{
+  font-size:clamp(15px,calc(.050 * var(--orb-d)),29px)!important;
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2) .small{
+  width:100%;font-size:clamp(8px,calc(.019 * var(--orb-d)),11px)!important;
+  line-height:1.08!important;
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(n+2)>.gicon{
+  width:calc(.045 * var(--orb-d))!important;height:calc(.045 * var(--orb-d))!important;
+ }
+ #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(3)>svg{
+  width:calc(.09 * var(--orb-d))!important;height:calc(.048 * var(--orb-d))!important;
+ }
+ #root .app>.view:has(>.hero) .hero .tip-key-i{font-size:clamp(11px,2.7cqw,16px)!important}
+ #root .app>.view:has(>.hero)>.rd-mist,#root .app>.view:has(>.hero)>.orb-empty-mist{
+  justify-content:space-between!important;padding:clamp(10px,1.8dvh,18px)!important;gap:0!important;
+ }
+ #root .app .orb-empty-mist .orb-mist-head,#root .app .rd-mist>.row{
+  margin:0 0 clamp(4px,.8dvh,10px)!important;flex:0 0 auto;
+ }
+ #root .app .rd-mist .rd-mrows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:space-between}
+ #root .app .orb-empty-mist .orb-mist-row,#root .app .rd-mist .rd-mrow{
+  flex:1 1 0;align-items:center;min-height:0!important;margin:0!important;
+  font-size:clamp(11px,1.9dvh,17px)!important;line-height:1.15!important;
+ }
+ #root .app .orb-empty-mist .orb-mist-row i,#root .app .rd-mist .rd-mbar{height:clamp(6px,1.05dvh,11px)}
+ #root .app .orb-empty-mist h3,#root .app .rd-mist h3{font-size:clamp(14px,2.35dvh,22px)!important}
+ #root .app .orb-empty-mist .orb-mist-head span,#root .app .rd-mist>.row>.small{font-size:clamp(10px,1.45dvh,14px)!important}
+ #root .app>.view:has(>.hero) .rd-daily{
+  justify-content:space-between!important;padding:clamp(9px,1.5dvh,16px)!important;gap:clamp(3px,.6dvh,7px)!important;
+ }
+ #root .app>.view:has(>.hero) .rd-daily .tip-act-h b{font-size:clamp(16px,2.6dvh,25px)!important}
+ #root .app>.view:has(>.hero) .rd-daily .tip-act-h .small{
+  font-size:clamp(11px,1.65dvh,15px)!important;margin:3px auto 0!important;
+ }
+ #root .app>.view:has(>.hero) .rd-daily .rd-week{width:100%;max-width:clamp(220px,26vw,390px);margin:0 auto!important}
+ #root .app>.view:has(>.hero) .rd-daily .rd-day i{max-width:clamp(18px,3.8dvh,40px)!important}
+ #root .app>.view:has(>.hero) .rd-daily .btn{
+  font-size:clamp(12px,1.95dvh,17px)!important;padding:clamp(5px,.95dvh,10px) 26px!important;margin:0 auto!important;
+ }
+ #root .app>.view:has(>.hero)>.tip-weakcard:not(.rd-mist){
+  --orb-weak-inset:clamp(22px,3.2vw,52px);
+  width:calc(100% - var(--orb-weak-inset))!important;justify-self:end;
+  margin:0!important;padding:clamp(8px,1.3dvh,13px) 16px!important;
+ }
+ #root .app .view:has(>.hero)>.tip-weakcard:not(.rd-mist)>p{margin:3px 0 5px!important}
+}
+/* On shorter landscape viewports reserve enough room for the two bottom-card
+   columns without increasing the page height. */
+@media(min-width:1000px) and (max-height:700px){
+ #root .app>.view:has(>.hero){grid-template-rows:minmax(0,1.02fr) minmax(0,.91fr) minmax(0,.99fr) minmax(0,.82fr)!important}
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,calc(100cqh - 62px),640px)}
+}
