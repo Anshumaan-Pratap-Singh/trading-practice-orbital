@@ -150,6 +150,29 @@ const { chromium } = require('playwright');
       await page.locator('.orb-question-row').first().waitFor();
       await page.locator('.orb-lesson-back').click();
       await page.locator('.orb-trading-home').waitFor();
+
+      // Coding Bank: same orbital navigation and independent question list.
+      await page.locator('.top .tabs .tab').filter({hasText:'Coding Bank'}).click();
+      await page.locator('.orb-coding-home').waitFor();
+      await checkLinks(await page.locator('[data-coding-topic]').count());
+      await page.screenshot({path:'smoke-'+width+'-coding-overview.png'});
+      await page.locator('[data-coding-topic]').first().click();
+      await page.locator('.orb-coding-library .orb-question-row').first().waitFor();
+      await page.waitForTimeout(250);
+      const codingBounds=await page.evaluate(()=>{const v=document.querySelector('.orb-coding-library'),s=v.querySelector('.orb-qscroll'),f=v.querySelector('.orb-qfilters'),r=s.getBoundingClientRect();const before=f.getBoundingClientRect().top;s.scrollTop=140;const drift=Math.abs(f.getBoundingClientRect().top-before);s.scrollTop=0;return {outer:document.documentElement.scrollHeight,view:v.scrollHeight-v.clientHeight,bottom:r.bottom,height:r.height,drift,overflow:getComputedStyle(s).overflowY}});
+      if(codingBounds.outer>height+2||codingBounds.view>2||codingBounds.bottom>height+1||codingBounds.height<120||codingBounds.drift>1||codingBounds.overflow!=='auto')throw Error('Coding library viewport fit failed '+JSON.stringify(codingBounds));
+      await page.getByRole('textbox',{name:'Search problems'}).fill('zzzznotarealproblemzzzz');
+      await page.getByText('No problems match these filters.').waitFor();
+      await page.getByRole('textbox',{name:'Search problems'}).fill('');
+      await page.locator('.orb-coding-library .orb-question-row').first().waitFor();
+      await page.screenshot({path:'smoke-'+width+'-coding-topic.png'});
+      await page.locator('.orb-coding-library .orb-question-row').first().click();
+      await page.locator('.orb-coding-detail .editor textarea').waitFor();
+      await page.screenshot({path:'smoke-'+width+'-coding-question.png'});
+      await page.getByRole('button',{name:'Back to problems'}).click();
+      await page.locator('.orb-coding-library .orb-question-row').first().waitFor();
+      await page.locator('.orb-coding-library .orb-lesson-back').click();
+      await page.locator('.orb-coding-home').waitFor();
       await context.close();
     }
   } finally {await browser.close()}

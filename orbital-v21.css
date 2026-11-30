@@ -1215,19 +1215,19 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 @media(max-width:999px){.orb-practice-home .orb-lesson-topics{height:auto;max-height:none;grid-template-rows:none;gap:10px}}
 
 /* 21.1 — Trading Questions: stationary shell, real topic orbit and independent result/detail scrollports. */
-#root .app:has(>.orb-trading-view)>.top .brand .logo::before{display:none}
-#root .app>.view.orb-trading-view{display:flex!important;flex-direction:column;align-items:stretch;gap:clamp(8px,1.5dvh,16px);min-width:0;min-height:0!important;scrollbar-gutter:auto!important}
-#root .app>.view.orb-trading-home .orb-lessons-tools{align-items:center;justify-content:space-between;flex-wrap:wrap}
-#root .app .orb-trading-home .tip-qbar{margin:0;gap:7px}
-#root .app .orb-trading-home .orb-lessons-tools .btn,#root .app .orb-trading-home .orb-lessons-tools .ghost{border-radius:999px}
-#root .app .orb-trading-home .orb-lesson-hub{max-width:min(380px,48dvh);width:100%;min-width:0}
-#root .app .orb-trading-home .orb-lesson-orbit{gap:clamp(12px,4vw,64px);padding-block:6px;min-height:0}
-#root .app .orb-trading-home .orb-lesson-hub-text{gap:clamp(5px,1.2dvh,12px);width:76%}
-#root .app .orb-trading-home .orb-lesson-hub-text h1{font-size:clamp(20px,2.7vw,36px)}
-#root .app .orb-trading-home .orb-lesson-hub-text p{font-size:clamp(11px,1.1vw,15px)}
-#root .app .orb-trading-home .orb-lesson-topic{padding-block:8px;min-height:0}
-#root .app .orb-trading-home .orb-topic-name{font-size:clamp(13px,1.35vw,20px)}
-#root .app .orb-trading-home .orb-topic-count{font-size:clamp(10px,1vw,14px)}
+#root .app:has(>:is(.orb-trading-view,.orb-coding-view))>.top .brand .logo::before{display:none}
+#root .app>.view:is(.orb-trading-view,.orb-coding-view){display:flex!important;flex-direction:column;align-items:stretch;gap:clamp(8px,1.5dvh,16px);min-width:0;min-height:0!important;scrollbar-gutter:auto!important}
+#root .app>.view:is(.orb-trading-home,.orb-coding-home) .orb-lessons-tools{align-items:center;justify-content:space-between;flex-wrap:wrap}
+#root .app :is(.orb-trading-home,.orb-coding-home) .tip-qbar{margin:0;gap:7px}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lessons-tools .btn,#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lessons-tools .ghost{border-radius:999px}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub{max-width:min(380px,48dvh);width:100%;min-width:0}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-orbit{gap:clamp(12px,4vw,64px);padding-block:6px;min-height:0}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub-text{gap:clamp(5px,1.2dvh,12px);width:76%}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub-text h1{font-size:clamp(20px,2.7vw,36px)}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub-text p{font-size:clamp(11px,1.1vw,15px)}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-topic{padding-block:8px;min-height:0}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-topic-name{font-size:clamp(13px,1.35vw,20px)}
+#root .app :is(.orb-trading-home,.orb-coding-home) .orb-topic-count{font-size:clamp(10px,1vw,14px)}
 #root .app .orb-qcrumb{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted);font-size:13px;min-width:0}
 #root .app .orb-qcrumb .ghost{font-size:13px;padding:5px 10px}
 #root .app .orb-qcrumb-current{font-weight:650;color:var(--accent)}
@@ -1266,20 +1266,20 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 #root .app .orb-qdetail-scroll .inp{min-width:0}
 #root .app .orb-qdetail-scroll>.row:last-child{margin-top:auto;flex-wrap:wrap}
 @media(min-width:1000px){
- #root .app>.view.orb-trading-library,#root .app>.view.orb-trading-detail{overflow:hidden!important}
- #root .app>.view.orb-trading-home{overflow:hidden!important}
+ #root .app>.view:is(.orb-trading-library,.orb-coding-library),#root .app>.view.orb-trading-detail{overflow:hidden!important}
+ #root .app>.view:is(.orb-trading-home,.orb-coding-home){overflow:hidden!important}
 }
 @media(min-width:1000px) and (max-height:650px){
- #root .app>.view.orb-trading-view{gap:7px}
+ #root .app>.view:is(.orb-trading-view,.orb-coding-view){gap:7px}
  #root .app .orb-qbanner{padding-block:9px}
- #root .app .orb-trading-home .orb-lesson-hub{max-width:min(300px,46dvh)}
- #root .app .orb-trading-home .orb-lesson-topics{gap:6px;grid-template-rows:repeat(var(--orb-topic-n,5),minmax(32px,1fr))}
- #root .app .orb-trading-home .orb-lesson-topic{padding-block:4px}
+ #root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub{max-width:min(300px,46dvh)}
+ #root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-topics{gap:6px;grid-template-rows:repeat(var(--orb-topic-n,5),minmax(32px,1fr))}
+ #root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-topic{padding-block:4px}
 }
 @media(max-width:999px){
- #root .app>.view.orb-trading-view{overflow-y:auto!important}
- #root .app .orb-trading-home .orb-lesson-hub{max-width:250px}
- #root .app .orb-trading-home .orb-lesson-topic{min-height:48px}
+ #root .app>.view:is(.orb-trading-view,.orb-coding-view){overflow-y:auto!important}
+ #root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-hub{max-width:250px}
+ #root .app :is(.orb-trading-home,.orb-coding-home) .orb-lesson-topic{min-height:48px}
  #root .app .orb-qfilters{grid-template-columns:repeat(2,minmax(0,1fr))}
  #root .app .orb-qscroll{flex:none;max-height:64dvh}
  #root .app .orb-qdetail-card{flex:none;min-height:260px;max-height:none}
@@ -1293,3 +1293,32 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
  #root .app .orb-qfilters .tf-pop{max-width:75vw;min-width:145px}
 }
 @media(prefers-reduced-motion:reduce){#root .app .orb-qscroll .qrow{transition:none}}
+
+/* 21.2 — Coding Bank: same topic orbit and result layout, responsive workspace. */
+#root .app:has(>.view.orb-coding-view)>.top .brand .logo{padding-left:0}
+#root .app .orb-coding-home .orb-runner-settings>.card{padding:0!important;background:transparent;border:0;box-shadow:none}
+#root .app .orb-coding-home .orb-runner-settings{max-width:min(100%,520px);min-width:0}
+#root .app>.view.orb-coding-home:has(.orb-runner-settings input){overflow-y:auto!important}
+#root .app>.view.orb-coding-home:has(.orb-runner-settings input) .orb-lesson-orbit{min-height:360px}
+#root .app .orb-coding-home .orb-lesson-topics{gap:clamp(7px,1.5dvh,18px)}
+#root .app .orb-coding-home .orb-topic-name{font-size:clamp(12px,1.25vw,19px);overflow-wrap:anywhere}
+#root .app .orb-coding-home .orb-topic-count{white-space:nowrap}
+#root .app>.view.orb-coding-detail{overflow-y:auto!important;overflow-x:hidden!important}
+#root .app .orb-coding-detail>.row{flex:none;gap:8px;flex-wrap:wrap}
+#root .app .orb-coding-detail>.row h2{font-size:clamp(18px,1.65vw,25px)!important;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+#root .app .orb-coding-detail>.row .btn{border-radius:999px}
+#root .app .orb-coding-detail>.split{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:12px}
+#root .app .orb-coding-detail>.split>.col{min-width:0}
+#root .app .orb-coding-detail .card{padding:clamp(12px,1.25vw,18px);border-radius:17px}
+#root .app .orb-coding-detail .editor textarea{min-width:0;min-height:200px;height:clamp(210px,38dvh,380px);resize:vertical}
+#root .app .orb-coding-detail .prob{overflow-wrap:anywhere}
+@media(min-width:1220px){
+ #root .app>.view.orb-coding-detail{overflow:hidden!important}
+ #root .app .orb-coding-detail>.split{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch}
+ #root .app .orb-coding-detail>.split>.col{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;min-height:0;padding:2px 5px 4px 0;scrollbar-gutter:stable}
+ #root .app .orb-coding-detail>.split>.col>*{flex-shrink:0}
+}
+@media(min-width:1000px) and (max-height:740px){
+ #root .app .orb-coding-home .orb-lesson-hub{max-width:min(100%,40dvh,320px)}
+ #root .app .orb-coding-home .orb-lesson-topics{gap:7px;grid-template-rows:repeat(var(--orb-topic-n,6),minmax(39px,1fr))}
+}
