@@ -184,16 +184,21 @@ const { chromium } = require('playwright');
       await page.locator('.orb-coding-library .orb-lesson-back').click();
       await page.locator('.orb-coding-home').waitFor();
 
-      // Firms retain real names and original animation nodes in the fixed-shell card grid.
+      // Firms retain real names and animations, with the banner and cards sharing one scrollport.
       await page.locator('.top .tabs .tab').filter({hasText:'Firms'}).click();
       await page.locator('.rd-view>.rd-cards .rd-card').first().waitFor();
       await page.waitForTimeout(400);
       const firmsFit=await page.evaluate(()=>{
-        const view=document.querySelector('.rd-view:has(>.rd-head)'),grid=view.querySelector('.rd-cards'),header=view.querySelector('.rd-head'),cards=[...grid.querySelectorAll('.rd-card')],before=header.getBoundingClientRect().top;
-        grid.scrollTop=160;const drift=Math.abs(header.getBoundingClientRect().top-before);grid.scrollTop=0;
-        return {count:cards.length,names:cards.every(c=>c.querySelector('.tbody h3')?.textContent.trim()),logos:cards.every(c=>c.querySelector('.lgx i')),radius:getComputedStyle(header).borderRadius,outer:document.documentElement.scrollHeight,viewport:innerHeight,scroll:getComputedStyle(grid).overflowY,height:grid.clientHeight,bottom:grid.getBoundingClientRect().bottom,drift};
+        const view=document.querySelector('.rd-view:has(>.rd-head)'),grid=view.querySelector('.rd-cards'),header=view.querySelector('.rd-head'),filters=view.querySelector('.fbar'),seg=view.querySelector('.trk-seg'),cards=[...grid.querySelectorAll('.rd-card')],nav=document.querySelector('.top .tabs'),toolbar=document.querySelector('.app>.stats-top');
+        view.scrollTop=0;
+        const moving=[header,filters,seg,grid],fixed=[nav,toolbar],before=moving.map(el=>el.getBoundingClientRect().top),fixedBefore=fixed.map(el=>el.getBoundingClientRect().top);
+        view.scrollTop=240;const distance=view.scrollTop;
+        const drift=Math.max(...moving.map((el,i)=>Math.abs(before[i]-el.getBoundingClientRect().top-distance)));
+        const fixedDrift=Math.max(...fixed.map((el,i)=>Math.abs(fixedBefore[i]-el.getBoundingClientRect().top)));
+        view.scrollTop=0;
+        return {count:cards.length,names:cards.every(c=>c.querySelector('.tbody h3')?.textContent.trim()),logos:cards.every(c=>c.querySelector('.lgx i')),radius:getComputedStyle(header).borderRadius,outer:document.documentElement.scrollHeight,viewport:innerHeight,scroll:getComputedStyle(view).overflowY,gridScroll:getComputedStyle(grid).overflowY,distance,drift,fixedDrift};
       });
-      if(firmsFit.count<50||!firmsFit.names||!firmsFit.logos||firmsFit.radius!=='20px'||firmsFit.outer>height+2||firmsFit.scroll!=='auto'||firmsFit.height<90||firmsFit.bottom>height+2||firmsFit.drift>1)throw Error('Firms layout failed '+JSON.stringify(firmsFit));
+      if(firmsFit.count<50||!firmsFit.names||!firmsFit.logos||firmsFit.radius!=='20px'||firmsFit.outer>height+2||firmsFit.scroll!=='auto'||firmsFit.gridScroll!=='visible'||firmsFit.distance<200||firmsFit.drift>2||firmsFit.fixedDrift>1)throw Error('Firms shared scroll failed '+JSON.stringify(firmsFit));
       await page.screenshot({path:'smoke-'+width+'-firms-redesign.png'});
       await page.locator('.rd-view>.rd-cards .rd-card .start').first().click();
       await page.locator('.rd-view .tm-titlebar .tm-gname').waitFor();

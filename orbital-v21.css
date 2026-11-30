@@ -1344,7 +1344,7 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 
 
 /* 21.4 — Firms: the question-bank visual language, original animated company
-   logos, full names and a contained grid. The Tracker and firm guides are unchanged. */
+   logos, full names and a responsive grid. The Tracker and firm guides are unchanged. */
 #root .app>.view.rd-view:has(>.rd-head){
  display:flex!important;flex-direction:column!important;align-items:stretch;
  gap:clamp(8px,1.35dvh,14px)!important;min-width:0;
@@ -1399,13 +1399,14 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 #root .app>.view.rd-view:has(>.rd-head) .rd-card .rd-cmeta .rd-num::after{content:" / 100";font-size:10px;color:var(--text-2);font-weight:500}
 #root .app>.view.rd-view:has(>.rd-head) .rd-card .start{flex:none;border-radius:999px;padding:7px 13px}
 #root .app>.view.rd-view:has(>.rd-head)>.rd-foot{font-size:10px;flex:none;line-height:1.3}
-@media(min-width:1000px) and (min-height:590px){
- #root .app>.view.rd-view:has(>.rd-head){overflow:hidden!important;scrollbar-gutter:auto!important}
- #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{
-  flex:1 1 0!important;min-height:0!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;
- }
- #root .app>.view.rd-view:has(>.rd-head)>.tip-fempty{flex:1 1 0;min-height:0;overflow:auto}
+/* 21.5 — one Firms content scrollport; sidebar and global toolbar stay fixed. */
+#root .app>.view.rd-view:has(>.rd-head){overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable!important;scroll-behavior:auto}
+#root .app>.view.rd-view:has(>.rd-head)>.rd-cards{
+ flex:0 0 auto!important;min-height:0!important;overflow:visible;scrollbar-gutter:auto;
 }
+#root .app>.view.rd-view:has(>.rd-head)>.fbar,
+#root .app>.view.rd-view:has(>.rd-head)>.rd-head{position:relative!important;top:auto!important}
+#root .app>.view.rd-view:has(>.rd-head)>.tip-fempty{flex:none;min-height:0}
 @media(min-width:1000px) and (max-width:1150px){
  #root .app>.view.rd-view:has(>.rd-head)>.rd-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
