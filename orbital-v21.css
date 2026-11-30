@@ -2329,18 +2329,18 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 }
 
 /* 21.32 — larger core, generous orbit footprint, and adjacent category counts.
-   R=.38D, core radius=.25D, satellite radius=.115D.
-   At 15-degree keyframe interpolation the minimum gap is .0117D;
-   the outer extent is .495D, inside the square throughout the rotation. */
+   Desktop R=.378D, core radius=.245D, satellite radius=.12D.
+   Mobile R=.372D, core radius=.23D, satellite radius=.1275D.
+   Both keep a positive gap even between 15-degree keyframes and fit inside the orbit square. */
 #root .app>.view:has(>.hero) .hero .grid4{
- --orb-main:calc(.50 * var(--orb-d));--orb-side:calc(.23 * var(--orb-d));--orb-radius:calc(.38 * var(--orb-d));
+ --orb-main:calc(.49 * var(--orb-d));--orb-side:calc(.24 * var(--orb-d));--orb-radius:calc(.378 * var(--orb-d));
 }
 @media(min-width:1000px){
  #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,66dvh,640px)}
 }
 @media(max-width:999px){
  #root .app>.view:has(>.hero)>.hero{max-width:480px!important}
- #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,480px)}
+ #root .app>.view:has(>.hero) .hero .grid4{--orb-d:min(100cqw,480px);--orb-main:calc(.46 * var(--orb-d));--orb-side:calc(.255 * var(--orb-d));--orb-radius:calc(.372 * var(--orb-d))}
 }
 #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-big{font-size:clamp(24px,calc(.078 * var(--orb-d)),42px)!important;line-height:1.12}
 #root .app>.view:has(>.hero) .hero .grid4>.stat:nth-child(1) .stat-lbl{font-size:clamp(12px,calc(.039 * var(--orb-d)),21px)!important;line-height:1.2}
