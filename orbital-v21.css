@@ -1213,3 +1213,83 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 .orb-practice-library .orb-topic-header>div:first-child{min-width:0}
 .orb-practice-library .orb-topic-header p{max-width:650px;line-height:1.5}
 @media(max-width:999px){.orb-practice-home .orb-lesson-topics{height:auto;max-height:none;grid-template-rows:none;gap:10px}}
+
+/* 21.1 — Trading Questions: stationary shell, real topic orbit and independent result/detail scrollports. */
+#root .app:has(>.orb-trading-view)>.top .brand .logo::before{display:none}
+#root .app>.view.orb-trading-view{display:flex!important;flex-direction:column;align-items:stretch;gap:clamp(8px,1.5dvh,16px);min-width:0;min-height:0!important;scrollbar-gutter:auto!important}
+#root .app>.view.orb-trading-home .orb-lessons-tools{align-items:center;justify-content:space-between;flex-wrap:wrap}
+#root .app .orb-trading-home .tip-qbar{margin:0;gap:7px}
+#root .app .orb-trading-home .orb-lessons-tools .btn,#root .app .orb-trading-home .orb-lessons-tools .ghost{border-radius:999px}
+#root .app .orb-trading-home .orb-lesson-hub{max-width:min(380px,48dvh);width:100%;min-width:0}
+#root .app .orb-trading-home .orb-lesson-orbit{gap:clamp(12px,4vw,64px);padding-block:6px;min-height:0}
+#root .app .orb-trading-home .orb-lesson-hub-text{gap:clamp(5px,1.2dvh,12px);width:76%}
+#root .app .orb-trading-home .orb-lesson-hub-text h1{font-size:clamp(20px,2.7vw,36px)}
+#root .app .orb-trading-home .orb-lesson-hub-text p{font-size:clamp(11px,1.1vw,15px)}
+#root .app .orb-trading-home .orb-lesson-topic{padding-block:8px;min-height:0}
+#root .app .orb-trading-home .orb-topic-name{font-size:clamp(13px,1.35vw,20px)}
+#root .app .orb-trading-home .orb-topic-count{font-size:clamp(10px,1vw,14px)}
+#root .app .orb-qcrumb{display:flex;align-items:center;gap:8px;flex:none;color:var(--muted);font-size:13px;min-width:0}
+#root .app .orb-qcrumb .ghost{font-size:13px;padding:5px 10px}
+#root .app .orb-qcrumb-current{font-weight:650;color:var(--accent)}
+#root .app .orb-qbanner{flex:none;position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--question-color) 32%,var(--line));border-radius:20px;padding:clamp(12px,2dvh,20px) clamp(16px,2vw,28px);background:radial-gradient(ellipse at 95% 130%,color-mix(in srgb,var(--question-color) 16%,var(--surface)),transparent 58%),var(--surface)}
+#root .app .orb-qbanner h2{font-size:clamp(22px,2.45vw,34px);letter-spacing:-.035em;line-height:1.15;margin:0}
+#root .app .orb-qbanner p{font-size:clamp(12px,1.12vw,15px);line-height:1.4;margin:5px 0 0;color:var(--text-2)}
+#root .app .orb-qfilters{position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.35fr);gap:10px;align-items:end;flex:none;min-width:0}
+#root .app .orb-qfilters .tf-row{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;max-width:100%;margin:0}
+#root .app .orb-qfilters .flbl{width:auto;font-size:11px;color:var(--muted)}
+#root .app .orb-qfilters .tf-ctl{width:100%;min-width:0}
+#root .app .orb-qfilters .tf-dd,#root .app .orb-qfilters .tf-btn{width:100%;min-width:0;max-width:100%}
+#root .app .orb-qfilters .tf-btn,#root .app .orb-qfilters .inp{min-height:36px;border-radius:999px}
+#root .app .orb-qfilters .search{min-width:0;width:100%;align-self:end}
+#root .app .orb-qfilters .search input{min-width:0;width:100%}
+#root .app .orb-qscroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px 8px 4px 0;border-radius:18px;scroll-behavior:auto}
+#root .app .orb-qscroll .qlist{display:flex;flex-direction:column;gap:9px;min-width:0}
+#root .app .orb-qscroll .qrow{display:flex;align-items:center;gap:clamp(8px,1.1vw,16px);min-height:clamp(62px,9.3dvh,85px);padding:10px clamp(10px,1.3vw,18px);border:1px solid var(--line);border-radius:17px;background:var(--surface);flex:none;min-width:0;transition:border-color .2s,background .2s}
+#root .app .orb-qscroll .qrow:hover,#root .app .orb-qscroll .qrow:focus-visible{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+#root .app .orb-qscroll .qrow .grow{min-width:0}
+#root .app .orb-qscroll .qt{font-size:clamp(13px,1.15vw,17px);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#root .app .orb-qscroll .qrow .meta{margin-top:5px;gap:5px}
+#root .app .orb-qscroll .qrow .chip{font-size:11px;white-space:nowrap}
+#root .app .orb-qscroll .qrow>.chip{flex:none}
+#root .app .orb-qstart{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:12px;font-weight:650;padding:7px 13px;flex:none}
+#root .app .orb-qstart svg{width:14px;height:14px}
+#root .app .orb-qdetail-card{display:flex;flex:1 1 0;flex-direction:column;min-height:0;min-width:0;border:1px solid var(--line);border-radius:21px;background:var(--surface);overflow:hidden}
+#root .app .orb-qdetail-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:none;padding:clamp(12px,2dvh,20px) clamp(14px,2vw,26px);border-bottom:1px solid var(--line)}
+#root .app .orb-qdetail-header>.col{min-width:0}
+#root .app .orb-qdetail-header h3{font-size:clamp(17px,1.8vw,24px)!important;line-height:1.25;overflow-wrap:anywhere}
+#root .app .orb-question-back{flex:none;border-radius:999px;white-space:nowrap}
+#root .app .orb-qdetail-scroll{display:flex;flex-direction:column;gap:clamp(10px,1.5dvh,16px);flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:clamp(14px,2.5dvh,26px) clamp(14px,2vw,26px)}
+#root .app .orb-qdetail-scroll>*{flex:none;min-width:0}
+#root .app .orb-qdetail-scroll>.prob{font-size:clamp(15px,1.45vw,20px);line-height:1.65;overflow-wrap:anywhere}
+#root .app .orb-qdetail-scroll>.box{border-radius:14px}
+#root .app .orb-qdetail-scroll .btn{border-radius:999px}
+#root .app .orb-qdetail-scroll .inp{min-width:0}
+#root .app .orb-qdetail-scroll>.row:last-child{margin-top:auto;flex-wrap:wrap}
+@media(min-width:1000px){
+ #root .app>.view.orb-trading-library,#root .app>.view.orb-trading-detail{overflow:hidden!important}
+ #root .app>.view.orb-trading-home{overflow:hidden!important}
+}
+@media(min-width:1000px) and (max-height:650px){
+ #root .app>.view.orb-trading-view{gap:7px}
+ #root .app .orb-qbanner{padding-block:9px}
+ #root .app .orb-trading-home .orb-lesson-hub{max-width:min(300px,46dvh)}
+ #root .app .orb-trading-home .orb-lesson-topics{gap:6px;grid-template-rows:repeat(var(--orb-topic-n,5),minmax(32px,1fr))}
+ #root .app .orb-trading-home .orb-lesson-topic{padding-block:4px}
+}
+@media(max-width:999px){
+ #root .app>.view.orb-trading-view{overflow-y:auto!important}
+ #root .app .orb-trading-home .orb-lesson-hub{max-width:250px}
+ #root .app .orb-trading-home .orb-lesson-topic{min-height:48px}
+ #root .app .orb-qfilters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .app .orb-qscroll{flex:none;max-height:64dvh}
+ #root .app .orb-qdetail-card{flex:none;min-height:260px;max-height:none}
+ #root .app .orb-qdetail-scroll{flex:none;overflow:visible}
+}
+@media(max-width:480px){
+ #root .app .orb-qscroll .qrow{gap:7px;padding:9px 8px}
+ #root .app .orb-qstart{font-size:0;padding:7px}
+ #root .app .orb-qdetail-header{flex-wrap:wrap}
+ #root .app .orb-question-back{order:-1}
+ #root .app .orb-qfilters .tf-pop{max-width:75vw;min-width:145px}
+}
+@media(prefers-reduced-motion:reduce){#root .app .orb-qscroll .qrow{transition:none}}

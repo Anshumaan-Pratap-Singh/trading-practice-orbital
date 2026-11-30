@@ -128,6 +128,28 @@ const { chromium } = require('playwright');
         await page.locator('.orb-lesson-back').click();
         await page.locator('.orb-practice-home').waitFor();
       }
+      // Trading Questions: topic navigation, stationary results, answer view and return.
+      await page.locator('.top .tabs .tab').filter({hasText:'Trading Questions'}).click();
+      await page.locator('.orb-trading-home').waitFor();
+      await checkLinks(await page.locator('[data-trading-topic]').count());
+      await page.screenshot({path:'smoke-'+width+'-trading-overview.png'});
+      await page.locator('[data-trading-topic="Probability"]').click();
+      await page.locator('.orb-trading-library .orb-question-row').first().waitFor();
+      await page.waitForTimeout(350);
+      const bounds=await page.evaluate(()=>{const v=document.querySelector('.orb-trading-library'),s=v.querySelector('.orb-qscroll'),f=v.querySelector('.orb-qfilters'),r=s.getBoundingClientRect();return {outer:document.documentElement.scrollHeight,view:v.scrollHeight-v.clientHeight,scroll:s.scrollHeight-s.clientHeight,bottom:r.bottom,filterBottom:f.getBoundingClientRect().bottom,top:r.top}});
+      if(bounds.outer>height+2||bounds.view>2||bounds.scroll<=0||bounds.bottom>height+1||bounds.filterBottom>bounds.top+1)throw Error('Question library viewport fit failed '+JSON.stringify(bounds));
+      const firstTitle=await page.locator('.orb-question-row .qt').first().innerText();
+      await page.screenshot({path:'smoke-'+width+'-trading-probability.png'});
+      await page.locator('.orb-question-row').first().click();
+      await page.locator('.orb-qdetail-card .prob').waitFor();
+      if(!(await page.locator('.orb-qdetail-header h3').innerText()).includes(firstTitle))throw Error('Wrong question opened');
+      const detailBounds=await page.locator('.orb-qdetail-card').boundingBox();
+      if(!detailBounds||detailBounds.y+detailBounds.height>height+1)throw Error('Question detail viewport fit failed');
+      await page.screenshot({path:'smoke-'+width+'-trading-question.png'});
+      await page.locator('.orb-question-back').click();
+      await page.locator('.orb-question-row').first().waitFor();
+      await page.locator('.orb-lesson-back').click();
+      await page.locator('.orb-trading-home').waitFor();
       await context.close();
     }
   } finally {await browser.close()}
