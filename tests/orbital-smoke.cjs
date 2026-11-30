@@ -201,6 +201,24 @@ const { chromium } = require('playwright');
       if(firmsFit.count<50||!firmsFit.names||!firmsFit.logos||firmsFit.radius!=='20px'||firmsFit.outer>height+2||firmsFit.scroll!=='auto'||firmsFit.gridScroll!=='visible'||firmsFit.distance<200||firmsFit.drift>2||firmsFit.fixedDrift>1)throw Error('Firms shared scroll failed '+JSON.stringify(firmsFit));
       const motifs=await page.locator('.rd-view>.rd-cards .rd-card').evaluateAll(cards=>{const rows=cards.map(c=>{const style=getComputedStyle(c),art=c.querySelector('.rd-art'),logo=c.querySelector('.lgx');return {id:logo.className,motif:style.getPropertyValue('--firm-motif').trim(),pattern:style.getPropertyValue('--firm-pattern').trim(),mask:getComputedStyle(art,'::before').maskImage,animated:[...logo.querySelectorAll('i')].some(el=>getComputedStyle(el).animationName!=='none')}});return {count:rows.length,unique:new Set(rows.map(r=>r.pattern)).size,types:new Set(rows.map(r=>r.motif)).size,all:rows.every(r=>r.pattern.includes('data:image/svg+xml')&&r.mask.includes('data:image/svg+xml')),animations:rows.some(r=>r.animated),imc:rows.find(r=>r.id.includes('lgx-imc'))?.motif,citadel:rows.find(r=>r.id.split(' ').includes('lgx-citadel'))?.motif,citsec:rows.find(r=>r.id.includes('lgx-citsec'))?.motif,tower:rows.find(r=>r.id.includes('lgx-tower'))?.motif,flow:rows.find(r=>r.id.includes('lgx-flow'))?.motif,complex:rows.every(r=>r.pattern.length>2000)}});
       if(!motifs.all||!motifs.complex||motifs.tower!=='stacked-blocks'||motifs.flow!=='offset-tiles'||motifs.unique!==motifs.count||motifs.types!==motifs.count||!motifs.animations||motifs.imc!=='dot-matrix'||motifs.citadel!=='fortress-blocks'||motifs.citsec!=='ascending-bars')throw Error('Firm motifs missing '+JSON.stringify(motifs));
+      // Compare actual resolved theme colours for every firm, in both themes.
+      const colorMismatch=await page.locator('.rd-view>.rd-cards').evaluate(grid=>{
+        const root=document.documentElement,original=root.getAttribute('data-theme'),errors=[];
+        for(const theme of ['light','dark']){
+          root.setAttribute('data-theme',theme);
+          for(const card of grid.querySelectorAll('.rd-card')){
+            const logo=card.querySelector('.lgx'),probe=document.createElement('span');
+            logo.appendChild(probe);
+            probe.style.color='var(--tc)';const animation=getComputedStyle(probe).color;
+            probe.style.color='var(--firm-glow)';const background=getComputedStyle(probe).color;
+            probe.remove();
+            if(animation!==background)errors.push({theme,firm:card.querySelector('h3').textContent,animation,background});
+          }
+        }
+        if(original===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',original);
+        return errors;
+      });
+      if(colorMismatch.length)throw Error('Firm motif colour mismatches '+JSON.stringify(colorMismatch));
       await page.screenshot({path:'smoke-'+width+'-firms-redesign.png'});
       await page.locator('.rd-view>.rd-cards .rd-card .start').first().click();
       await page.locator('.rd-view .tm-titlebar .tm-gname').waitFor();
