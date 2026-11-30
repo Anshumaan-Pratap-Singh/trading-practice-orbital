@@ -1,5 +1,6 @@
-# Builds the offline Android app (the whole workbook packed inside) and attaches the signed APK to a GitHub Release.
-# Run it by changing android/VERSION on main (releases v<that version>), pushing a tag like v1.0.0, or from the Actions tab.
+# Builds the offline Android app (the whole Trading Interview Practice site packed inside, C++ and Python included) and attaches the signed APK to a GitHub Release.
+# Run it by changing android/VERSION on main (the usual way: it builds and releases v<that version>), pushing a tag like v1.0.0,
+# publishing a GitHub Release with such a tag, or from the Actions tab (Run workflow).
 # Needs two repository secrets: KEYSTORE_B64 (the keystore, base64) and KEYSTORE_PASSWORD.
 name: Android APK
 
@@ -8,6 +9,8 @@ on:
     tags: ["v*"]
     branches: [main]
     paths: ["android/VERSION"]
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -17,6 +20,11 @@ on:
 
 permissions:
   contents: write
+
+# a release made through the API also creates its tag: run once per tag
+concurrency:
+  group: apk-${{ github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -51,9 +59,9 @@ jobs:
         run: |
           D=android/app/src/main/assets/site
           mkdir -p "$D"
-          cp index.html *.css *.js *.mjs manifest.webmanifest "$D"/
-          cp -r modules icons "$D"/
-          rm -f "$D/sw.js"
+          cp index.html *.css *.js "$D"/
+          cp -r data cards logos clang pyodide icons "$D"/
+          rm -f "$D/cards/court/SOURCES.md"
           ls -R "$D" | head -40
 
       - name: Without the secrets, only check that the app compiles
@@ -73,7 +81,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           export KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           gradle -p android assembleRelease --no-daemon --stacktrace
-          cp android/app/build/outputs/apk/release/app-release.apk "maths-workbook-${VERSION_NAME}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "trading-interview-practice-${VERSION_NAME}.apk"
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Attach to a release
@@ -82,9 +90,9 @@ jobs:
           V: ${{ steps.v.outputs.name }}
         run: |
           TAG="v$V"
-          NOTES="Offline Android app of the Maths Workbook. Install over the previous version to keep your progress (don't uninstall first). Progress in the app is separate from the Claude workbook: move it with Export Backup and Import Backup."
+          NOTES="Offline Android app of Trading Interview Practice: every tab, trainer and game, with the C++ and Python runners, works without internet (firm links open in your browser). Install over the previous version to keep your progress (don't uninstall first). Progress in the app is separate from the Claude artifact: move it with Export Backup and Load Question Pack > Restore Backup."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "maths-workbook-$V.apk" --clobber
+            gh release upload "$TAG" "trading-interview-practice-$V.apk" --clobber
           else
-            gh release create "$TAG" "maths-workbook-$V.apk" --title "Maths Workbook $V" --notes "$NOTES" --target "${{ github.sha }}"
+            gh release create "$TAG" "trading-interview-practice-$V.apk" --title "Trading Interview Practice $V" --notes "$NOTES" --target "${{ github.sha }}"
           fi

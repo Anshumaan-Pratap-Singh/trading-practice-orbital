@@ -1,13 +1,12 @@
 {
-  "name": "Maths Workbook",
-  "short_name": "Workbook",
-  "description": "Lessons, drills, flashcards and exams for MA140 and MA138.",
+  "name": "Trading Interview Practice",
+  "short_name": "Trading Practice",
+  "description": "Trading interview practice: questions, trainers, market-making games and firm guides. Works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f6f5f2",
-  "theme_color": "#1f3a5f",
+  "background_color": "#254068",
+  "theme_color": "#254068",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
