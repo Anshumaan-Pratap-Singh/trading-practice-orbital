@@ -1598,3 +1598,36 @@ body:has(#root .app) #root{height:100dvh;max-height:100dvh;min-height:0;overflow
 @media(prefers-reduced-motion:reduce){
  #root .app .rd-view .trk2-sec,#root .app .rd-view .trk2-sec>.trk2-h,#root .app .rd-view .trk2-sec>.trk2-h::before,#root .app .rd-view .trk2-sec>.trk2-h::after,#root .app .rd-view .trk2-sec>.trk2-h>.small.muted{transition:none!important}
 }
+
+
+/* 21.12 — Brighter dark-mode Tracker bars, with high-contrast white labels.
+   Keep the existing curve masks, state transitions and light theme intact. */
+:root[data-theme=dark] #root .app .rd-view .trk2-sec{
+ border-color:#71698e;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec:not(.shut){
+ border-color:#9b8ac9;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h{
+ background:#4e4968;color:#fff!important;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h>b,
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h>.trk-chev,
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h>.small.muted{
+ color:#fff!important;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h::before{
+ background:linear-gradient(110deg,transparent 15%,#9889cb 78%,#a697e0);
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h::after{
+ background:linear-gradient(100deg,transparent,color-mix(in srgb,#b6a5fb 7%,transparent) 76%,transparent);
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h[aria-expanded="true"]{
+ background:#60547f;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h>.small.muted{
+ background:#3e3757;border-color:#81739e;
+}
+:root[data-theme=dark] #root .app .rd-view .trk2-sec>.trk2-h[aria-expanded="true"]>.small.muted{
+ background:#4b4066;border-color:#a195c2;
+}
